@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep safe *.example templates)
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Next.js / Build outputs
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+
+# Testing & Coverage
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Database dumps & local SQLite/backup artifacts
+*.dump
+*.bak
+*.sql.gz
+*backup*.sql
+*dump*.sql
+backups/
+
+# Secrets & Credentials
+*.pem
+*.key
+*.crt
+*.p12
+credentials*
+*secret*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp

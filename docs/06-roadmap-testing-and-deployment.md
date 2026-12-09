@@ -1,0 +1,138 @@
+# 06 — Roadmap, Testing Strategy, Deployment & Checklists
+
+**Project:** FitCore Fitness — Fitness Studio & Online Booking System  
+**Phase:** Phase 0 (Planning)  
+
+---
+
+## 1. Testing Strategy
+
+### 1.1 Backend Unit & Integration Testing (Jest + Supertest)
+
+Runs exclusively against the isolated **`fitcore_test`** PostgreSQL database (loaded via `.env.test`).
+
+- **Validation Unit Tests:**
+  - Verify Zod schemas reject malformed UUIDs, invalid emails, short/invalid phone numbers, invalid dates, and empty names.
+- **API Integration Tests (Supertest):**
+  - `GET /api/health` returns `200 OK` and DB status.
+  - `GET /api/programs`, `/api/locations`, `/api/trainers` return seeded active items and handle filters cleanly.
+  - `GET /api/schedules` returns slots with accurate `spotsRemaining` and flags full slots (`spotsRemaining: 0`, `availabilityStatus: "FULL"`).
+  - `POST /api/bookings`:
+    - Valid payload returns `201 Created`, unique `bookingReference`, and increments `booked_count` by 1.
+    - Re-submitting with the same `idempotencyKey` returns the original booking (`200 OK`) without incrementing `booked_count` or inserting a duplicate row.
+    - Submitting the same `customerEmail` for the same `scheduleId` with a new `idempotencyKey` returns `409 Conflict` (`DUPLICATE_BOOKING`).
+    - Attempting to book a full slot (`booked_count === capacity`) returns `409 Conflict` (`SLOT_FULL`).
+    - Concurrent `Promise.all` booking requests on a slot with `capacity = 1` allow **only 1 success** and return `409` for the rest.
+    - Mocked Nodemailer failure logs safely, sets `emailStatus = "FAILED"`, returns `201 Created` with the committed booking, and creates **zero duplicate bookings**.
+  - `GET /api/bookings/:reference`:
+    - Missing or tampered `X-Confirmation-Token` header returns `401/403` (protects customer PII).
+    - Valid `X-Confirmation-Token` header returns the matching booking confirmation summary.
+  - Rate-limiting test confirms `429 Too Many Requests` after exceeding threshold.
+
+### 1.2 Browser-Based Functional & UI Testing (Phase 7)
+
+Verified in a real browser across desktop (`1280x800`) and mobile (`375x812`) viewports:
+
+- All 9 routes render cleanly with zero console errors or horizontal overflow.
+- Light/Dark theme toggle updates UI immediately and persists after full page reload.
+- Complete 3-step booking happy path:
+  - Step 1 selection -> Step 2 date/slot selection (verifying full slots are disabled and empty dates show empty state) -> Step 3 form validation & review -> Confirmation page displays booking reference and email status.
+- Keyboard-only navigation test through header, theme toggle, and 3-step booking form.
+- SEO verification: inspect `<title>`, `<meta name="description">`, Open Graph tags, `canonical`, `/sitemap.xml`, `/robots.txt`, and `noindex` on `/booking/confirmation`.
+
+---
+
+## 2. Deployment Strategy (Deferred to Phase 8)
+
+Per project instructions, hosting providers will **not** be finalized until Phase 8. During Phase 8, options will be evaluated against the following criteria:
+
+| Component | Evaluation Criteria | Candidate Types (To Evaluate in Phase 8) |
+| :--- | :--- | :--- |
+| **Frontend (Next.js)** | Zero-config App Router support, free/student tier, HTTPS preview URL, environment variable management | Vercel, Netlify, or Render Web Service |
+| **Backend (Express.js)** | Node 20/24 LTS support, persistent HTTP server (no cold-start timeout issues for SMTP/DB), clean env vars | Render, Railway, or Fly.io |
+| **PostgreSQL Database** | Managed PostgreSQL 16/17, SSL connection string (`DATABASE_URL`), automated migrations support | Neon, Supabase, or Render PostgreSQL |
+| **SMTP / Email** | Reliable TLS SMTP compatible with Node.js hosting ports (`587`/`465`), sandbox/test mode vs live delivery | Brevo, Resend SMTP, Mailtrap (testing), or Gmail App Password (dev only) |
+
+### Production Readiness Checklist for Phase 8
+
+- Set `FRONTEND_ORIGIN` on backend to exact deployed frontend URL.
+- Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SITE_URL` on frontend to exact deployed URLs.
+- Run `npx prisma migrate deploy` and idempotent seed script on production PostgreSQL.
+- Verify live confirmation email delivery and confirm `/sitemap.xml` and `/robots.txt` use the production domain.
+
+---
+
+## 3. Phase-Wise Implementation Checklist
+
+- **Phase 0 — Requirement Analysis & Project Planning** *(Approved)*
+  - [x] Inspect workspace and local toolchain (`Node`, `npm.cmd`, `Git`, `psql`).
+  - [x] Create `docs/` planning suite (`README.md` + `01`–`06`).
+  - [x] User approval on Phase 0 decisions recorded.
+- **Phase 1 — Workspace & Environment Setup** *(Complete & Verified)*
+  - [x] Initialize Git repository (`main` branch) and root `.gitignore` + root `README.md`.
+  - [x] Scaffold `frontend/` (Next.js `16.5.1` App Router, JS, Tailwind CSS `4.3.3`, ESLint, `shadcn/ui`, `lucide-react`) on port `3002`.
+  - [x] Scaffold `backend/` (Express `5.3.0`, Prisma `6.19.3`, Zod `4.6.7`, Helmet, CORS, rate-limit, Jest, Supertest) on port `5002` with `/api/health` & `/api/health/db` (Nodemailer deferred to Phase 6).
+  - [x] Create `.env.example` / `.env.test.example` templates and verify `npm audit` (frontend: `0` vulnerabilities; backend: `0` vulnerabilities in Express/Zod/CORS/Helmet/rate-limit, `22` transitive dev/CLI vulnerabilities [`18 moderate`, `4 high`] in `prisma` & `jest` requiring breaking `--force` upgrades left untouched).
+  - [x] Provision PostgreSQL `fitcore_app` least-privilege role (`NOSUPERUSER NOCREATEDB NOCREATEROLE`) and isolated `fitcore_dev`, `fitcore_test`, and `fitcore_shadow` databases; verify `prisma validate` & `prisma generate`, `GET /api/health` (`200`), `GET /api/health/db` (`200`), Jest (`3/3` passing on `fitcore_test`), live browser UI connectivity at `http://localhost:3002`, and frontend lint/build.
+- **Phase 2 — Database & Backend Development**
+  - [ ] Author `prisma/schema.prisma`, run initial migration, and create `prisma/seed.js`.
+  - [ ] Build Express middleware, Zod validators, services, controllers, and REST routes (`/api/health`, `/programs`, `/locations`, `/trainers`, `/schedules`, `/bookings`).
+  - [ ] Implement transaction-safe capacity locking, idempotency key handling, and HMAC confirmation token verification.
+- **Phase 3 — Design System & Light/Dark Theme**
+  - [ ] Define centralized CSS-variable tokens (`light` & `dark`) and configure Tailwind + shadcn/ui components.
+  - [ ] Implement `ThemeProvider`, no-flash script, `ThemeToggle`, responsive Navbar, and Footer.
+- **Phase 4 — Public Website Development**
+  - [ ] Build Home, About Us, Fitness Programs, Locations, Trainers, Membership Plans, and Contact Us pages.
+  - [ ] Integrate catalog APIs with Loading, Empty, and Error states.
+- **Phase 5 — Three-Step Booking Flow & API Integration**
+  - [ ] Build Step 1 (Service), Step 2 (Schedule & Trainer with full/empty slot handling), Step 3 (Personal Details & Review), and `/booking/confirmation`.
+  - [ ] Wire idempotency key generation and accessible client/server validation errors.
+- **Phase 6 — Confirmation Email & SEO**
+  - [ ] Implement Nodemailer HTML + plain-text booking confirmation email template and failure-safe `emailStatus` tracking.
+  - [ ] Add page-specific metadata, Open Graph tags, canonical URLs, `sitemap.js`, `robots.js`, and `noindex` on confirmation page.
+- **Phase 7 — Testing, Security, Accessibility & UI Improvements**
+  - [ ] Run full Jest + Supertest suite (including concurrency & SMTP failure tests) on `fitcore_test`.
+  - [ ] Execute browser functional, responsive, Light/Dark contrast, and keyboard accessibility audits; fix any issues found.
+- **Phase 8 — Live Deployment**
+  - [ ] Evaluate and select Frontend, Backend, PostgreSQL, and SMTP providers.
+  - [ ] Deploy, migrate/seed production DB, and verify live end-to-end booking + email + SEO routes.
+- **Phase 9 — Documentation, GitHub & Final Submission**
+  - [ ] Finalize root `README.md` with setup, architecture, API summary, and live preview URL.
+  - [ ] Push clean repository to GitHub, record short walkthrough video, and complete final submission checklist.
+
+---
+
+## 4. Risks & Mitigation Plan
+
+| Risk | Impact | Mitigation |
+| :--- | :--- | :--- |
+| **PowerShell blocks `npm.ps1` locally** | Command errors during Phase 1 setup | Use `npm.cmd` (verified working: `11.19.1`) or Command Prompt for package scripts. |
+| **Concurrent requests overbook a slot** | Double-booked 1-on-1 or overfilled class | Use atomic SQL/Prisma conditional update inside `$transaction` + DB `CHECK (booked_count <= capacity)`. |
+| **Double-click or network retry duplicates booking** | Two bookings created for one user action | Client sends UUID `idempotencyKey` per checkout; DB enforces unique `idempotency_key` & `(schedule_id, customer_email)`. |
+| **SMTP outage causes booking HTTP 500** | User retries and sees error even if DB saved | Commit DB transaction first, catch SMTP errors gracefully, record `email_status = FAILED`, return `201` with warning notice. |
+| **Public `/api/bookings/:reference` leaks PII** | Anyone guessing reference numbers reads emails/phones | Require HMAC-signed `X-Confirmation-Token` header returned only at creation + strict rate limiting + `noindex` on confirmation page. |
+| **Free-tier SMTP blocks on cloud hosts** | Confirmation emails fail in Phase 8 | Evaluate cloud-friendly SMTP APIs/relays during Phase 8 before finalizing deployment. |
+
+---
+
+## 5. Phase 1 Implementation Plan (Next Step Upon Approval)
+
+Once Phase 0 is approved, Phase 1 will execute in this order:
+1. Initialize Git inside `Fitness Task-2` and create `.gitignore` (excluding `node_modules`, `.env`, `.env.local`, `.env.test`, `.next`).
+2. Create `backend/` Node.js project (`npm.cmd init -y`), install Express, Prisma, `@prisma/client`, Zod, Nodemailer, `helmet`, `cors`, `express-rate-limit`, `dotenv`, `jest`, `supertest`.
+3. Create `frontend/` Next.js App Router (JavaScript + Tailwind CSS) project, initialize `shadcn/ui` and `lucide-react`.
+4. Provision local PostgreSQL databases `fitcore_dev` and `fitcore_test` and verify connectivity.
+5. Create `.env.example` and `.env.test.example` templates and a baseline root `README.md`.
+
+---
+
+## 6. Final Submission Checklist (Phase 9 Target)
+
+- [ ] Deployed live frontend preview URL accessible publicly.
+- [ ] Deployed backend API + PostgreSQL + working confirmation email trigger verified on live URL.
+- [ ] Public GitHub repository link with clean commit history and no committed secrets.
+- [ ] All 9 pages responsive across mobile, tablet, and desktop in both Light and Dark modes.
+- [ ] 3-step booking flow validated end-to-end (including full-slot, duplicate prevention, and confirmation email).
+- [ ] SEO deliverables verified (`/sitemap.xml`, `/robots.txt`, Open Graph, canonical URLs, `noindex` on confirmation).
+- [ ] Automated Jest + Supertest suite passing on `fitcore_test`.
+- [ ] Short walkthrough video recorded demonstrating public pages, dark mode, 3-step booking flow, confirmation page, and email receipt.

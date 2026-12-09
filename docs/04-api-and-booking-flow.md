@@ -1,0 +1,161 @@
+# 04 — API Specification & 3-Step Booking Workflow
+
+**Project:** FitCore Fitness — Fitness Studio & Online Booking System  
+**Phase:** Phase 0 (Planning)  
+
+---
+
+## 1. API Design Standards
+
+- **Base Path:** `/api` (dev: `http://localhost:5002/api`, isolated test: `http://localhost:5003/api`)
+- **Content-Type:** `application/json`
+- **Validation:** Every query string, route param, and JSON body is validated via **Zod** before controller/service execution.
+- **Standard Error Envelope:**
+  ```json
+  {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Please check the highlighted fields.",
+      "details": [
+        { "field": "customerEmail", "message": "Enter a valid email address." }
+      ]
+    }
+  }
+  ```
+- **No PII Leakage:** No endpoint lists customer bookings publicly. Confirmation lookup requires a signed, expiring token sent via the `X-Confirmation-Token` request header (never in URL query parameters or logs).
+
+---
+
+## 2. Proposed REST API Endpoints
+
+| Method | Endpoint | Purpose | Rate Limit | Auth / Access |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Basic API health check | Exempt / High | Public |
+| `GET` | `/api/health/db` | Live PostgreSQL connectivity check | Exempt / High | Public |
+| `GET` | `/api/programs` | List active fitness programs (filterable by `category`, `sessionType`) | General | Public |
+| `GET` | `/api/locations` | List active gym & yoga studio locations | General | Public |
+| `GET` | `/api/trainers` | List active trainers (filterable by `locationId`, `programId`) | General | Public |
+| `GET` | `/api/schedules` | List upcoming schedules for Step 2 with remaining spots (`capacity - bookedCount`) and `isAvailable` flag | General | Public (no customer PII) |
+| `POST` | `/api/bookings` | Validate & atomically create a booking, generate reference + lookup token, trigger confirmation email | Strict (`10 / 15 min` per IP) | Public (Idempotent) |
+| `GET` | `/api/bookings/:reference` | Retrieve booking summary & email status for `/booking/confirmation` | General | Requires valid `X-Confirmation-Token` header |
+
+> **Scope Note (Approved):** `/contact` is informational only; no contact enquiry API endpoint is included.
+
+### 2.1 Detailed Endpoint Specifications
+
+#### `GET /api/schedules`
+- **Query Parameters (Zod validated):**
+  - `programId` (UUID, required)
+  - `locationId` (UUID, required)
+  - `sessionType` (`GROUP_CLASS` | `ONE_ON_ONE`, required)
+  - `date` (`YYYY-MM-DD`, optional — returns slots for that date, or upcoming 14 days if omitted)
+  - `trainerId` (UUID, optional)
+- **Response (`200 OK`):** Returns slots including `id`, `sessionDate`, `startTime`, `endTime`, `sessionType`, `trainer` (`id`, `fullName`, `specialty`), `capacity`, `spotsRemaining`, and `availabilityStatus` (`AVAILABLE`, `FULL`, `CANCELLED`). Fully booked slots are returned with `spotsRemaining: 0` and `availabilityStatus: "FULL"` so the UI can clearly display them as disabled/unavailable.
+
+#### `POST /api/bookings`
+- **Request Body (Zod validated):**
+  - `scheduleId`: UUID (required)
+  - `idempotencyKey`: UUID v4 string generated per wizard checkout session (required)
+  - `customerName`: trimmed string, 2–100 chars (required)
+  - `customerEmail`: trimmed lowercase email, max 160 chars (required)
+  - `customerPhone`: trimmed phone string matching 7–20 valid phone chars/digits (required)
+- **Success Response (`201 Created`, or `200 OK` if idempotent replay):**
+  ```json
+  {
+    "booking": {
+      "bookingReference": "FC-20261210-A7K2",
+      "status": "CONFIRMED",
+      "emailStatus": "SENT",
+      "programName": "Barbell Strength Foundations",
+      "locationName": "FitCore Downtown Flagship",
+      "sessionType": "GROUP_CLASS",
+      "sessionDate": "2026-12-10",
+      "startTime": "07:30",
+      "endTime": "08:30",
+      "trainerName": "Aarav Mehta"
+    },
+    "confirmationToken": "<hmac-signed-token>"
+  }
+  ```
+- **Error Responses:**
+  - `400 Bad Request` (`VALIDATION_ERROR`) — invalid or missing fields.
+  - `404 Not Found` (`SCHEDULE_NOT_FOUND`) — `scheduleId` does not exist.
+  - `409 Conflict` (`SLOT_FULL` / `SLOT_UNAVAILABLE` / `DUPLICATE_BOOKING`) — capacity exhausted, past/cancelled slot, or same email already booked this slot.
+  - `429 Too Many Requests` (`RATE_LIMITED`) — excessive booking attempts from the same IP.
+
+#### `GET /api/bookings/:reference` (Header: `X-Confirmation-Token: <confirmationToken>`)
+- **Security Check:** Verifies the HMAC-SHA256 signature and expiration window of the `X-Confirmation-Token` request header against `bookingReference` using `BOOKING_TOKEN_SECRET`. Never accept or log tokens in URL query parameters or browser history. Returns `401/403` (`INVALID_TOKEN`) if missing or invalid—preventing unauthorized scraping of customer bookings.
+- **Response (`200 OK`):** Returns non-sensitive booking summary (`bookingReference`, studio, program, date/time, trainer, confirmation email status) for display on `/booking/confirmation`.
+
+---
+
+## 3. Zod Validation Rules Summary
+
+| Field | Validation Rule | Error Message Example |
+| :--- | :--- | :--- |
+| `programId` / `locationId` / `scheduleId` | Valid UUID v4 | `"Please select a valid option."` |
+| `idempotencyKey` | Valid UUID v4 | `"Invalid submission key. Please refresh and try again."` |
+| `sessionType` | Enum `GROUP_CLASS` \| `ONE_ON_ONE` | `"Select either Group Class or 1-on-1 Session."` |
+| `sessionDate` | Regex `^\d{4}-\d{2}-\d{2}$` and valid calendar date | `"Select a valid date."` |
+| `customerName` | Trimmed, 2–100 chars, letters/spaces/hyphens/apostrophes | `"Enter your full name (2–100 characters)."` |
+| `customerEmail` | Valid email format, normalized `.trim().toLowerCase()`, max 160 chars | `"Enter a valid email address."` |
+| `customerPhone` | Trimmed, 10–15 digits after stripping formatting (`+`, spaces, `-`, `()`) | `"Enter a valid phone number (10–15 digits)."` |
+
+---
+
+## 4. Three-Step Booking Workflow Diagram
+
+```mermaid
+flowchart TD
+    Start["User visits /book"] --> Step1["Step 1: Select Program, Location & Session Type"]
+    Step1 -->|"Validate Step 1"| Step2["Step 2: Fetch & Select Date, Time Slot & Trainer"]
+    Step2 -->|"Slot spotsRemaining == 0"| DisabledSlot["Show 'Fully Booked' badge; block selection"]
+    DisabledSlot --> Step2
+    Step2 -->|"No slots for date"| EmptySlots["Show Empty State + suggest alternate dates"]
+    EmptySlots --> Step2
+    Step2 -->|"Valid available slot chosen"| Step3["Step 3: Enter Name, Email, Phone & Review Summary"]
+    Step3 -->|"Edit Step 1 or 2"| Step1
+    Step3 -->|"Click Confirm Booking"| ClientVal{"Client Validation Passes?"}
+    ClientVal -->|"No"| Step3Errors["Show accessible inline errors"]
+    Step3Errors --> Step3
+    ClientVal -->|"Yes"| PostBooking["POST /api/bookings with idempotencyKey"]
+    PostBooking --> ServerCheck{"Zod + DB Transaction Checks"}
+    ServerCheck -->|"Duplicate idempotencyKey"| ReturnExisting["Return existing booking (no duplicate)"]
+    ServerCheck -->|"Slot full or duplicate email"| ConflictUI["Show 409 conflict banner & refresh slots"]
+    ConflictUI --> Step2
+    ServerCheck -->|"Success: Row committed & ref generated"| EmailTrigger["Trigger Nodemailer Confirmation Email"]
+    EmailTrigger -->|"SMTP OK"| UpdateSent["Update email_status = SENT"]
+    EmailTrigger -->|"SMTP Error"| UpdateFailed["Log error safely; update email_status = FAILED"]
+    ReturnExisting --> RedirectConf["Store token in sessionStorage; redirect to /booking/confirmation"]
+    UpdateSent --> RedirectConf
+    UpdateFailed --> RedirectConf
+```
+
+---
+
+## 5. Confirmation Email Workflow & Failure Resilience
+
+A core project requirement is: **handle email delivery failures without creating duplicate bookings**.
+
+### Execution Sequence
+
+1. **Step A — Commit First:** `POST /api/bookings` runs the Prisma transaction **only** for database validation, atomic `booked_count` increment, and `bookings` insert (`email_status = 'PENDING'`).
+2. **Step B — Send Email Post-Commit:** Once the PostgreSQL transaction succeeds, the booking service calls `emailService.sendBookingConfirmation(bookingDetails)`.
+3. **Step C — Record Outcome Safely:**
+   - **If SMTP succeeds:** Update `bookings.email_status = 'SENT'` and `email_sent_at = NOW()`.
+   - **If SMTP fails or times out:** Catch the error inside `emailService` (never throw an unhandled 500 after the booking is committed), log a sanitized error message, and update `bookings.email_status = 'FAILED'` with a short `email_error` reason.
+4. **Step D — User Feedback on `/booking/confirmation`:**
+   - Booking status is always shown as **Confirmed** with the unique `bookingReference` (since the slot is reserved in PostgreSQL).
+   - If `emailStatus === 'SENT'`, display: *"A confirmation email has been sent to your email address."*
+   - If `emailStatus === 'FAILED'`, display a clear non-alarming notice: *"Your booking is confirmed! However, we could not send the confirmation email right now. Please save your booking reference above or contact your studio."*
+
+Because the HTTP response returns `201 Created` with the committed booking even when SMTP fails, the user is never prompted to resubmit the form and no duplicate booking is created.
+
+---
+
+## 6. Rate Limiting & Abuse Protection
+
+- **General API Limiter:** `100` requests per `15` minutes per IP across `/api/*`.
+- **Booking Creation Limiter:** `10` requests per `15` minutes per IP on `POST /api/bookings`.
+- **Confirmation Lookup Limiter:** `30` requests per `15` minutes per IP on `GET /api/bookings/:reference` to deter brute-force reference/token guessing.
+- **Request Body Size Limit:** `express.json({ limit: '16kb' })` to prevent oversized payload abuse.
