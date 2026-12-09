@@ -10,8 +10,15 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5002),
   FRONTEND_ORIGIN: z.string().url().default("http://localhost:3002"),
   DATABASE_URL: z.string().min(1).optional(),
+  SHADOW_DATABASE_URL: z.string().min(1).optional(),
+  BOOKING_TOKEN_SECRET: z
+    .string()
+    .min(32, "BOOKING_TOKEN_SECRET must be at least 32 characters"),
+  BOOKING_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(86400),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+  BOOKING_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
+  BOOKING_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
 });
 
 const parsed = envSchema.safeParse(process.env);

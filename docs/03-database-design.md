@@ -84,6 +84,7 @@ erDiagram
         string start_time
         string end_time
         datetime starts_at
+        datetime ends_at
         int capacity
         int booked_count
         enum status
@@ -179,12 +180,13 @@ Represents bookable time slots for a specific program, studio location, session 
 | `id` | `UUID` | `PK` | Schedule slot ID |
 | `program_id` | `UUID` | `FK -> programs(id)`, `NOT NULL` | Offered program |
 | `location_id` | `UUID` | `FK -> locations(id)`, `NOT NULL` | Hosting studio |
-| `trainer_id` | `UUID` | `FK -> trainers(id)`, `NULLABLE` | Assigned trainer (nullable if general studio staff) |
-| `session_type` | `SessionType` | `NOT NULL` | Enum: `GROUP_CLASS`, `ONE_ON_ONE` |
-| `session_date` | `DATE` | `NOT NULL` | Calendar date (`YYYY-MM-DD`) |
-| `start_time` | `VARCHAR(5)` | `NOT NULL` | 24h slot start (`"07:30"`) |
-| `end_time` | `VARCHAR(5)` | `NOT NULL` | 24h slot end (`"08:30"`) |
-| `starts_at` | `TIMESTAMPTZ` | `NOT NULL` | Exact timestamp used to reject past slots |
+| `trainer_id` | `UUID` | `FK -> trainers(id)`, `NOT NULL` | Assigned trainer (must belong to `location_id`) |
+| `session_type` | `SessionType` | `NOT NULL` | Enum: `GROUP_CLASS`, `ONE_ON_ONE` (`capacity = 1` enforced for `ONE_ON_ONE`) |
+| `session_date` | `DATE` | `NOT NULL` | IST calendar date (`YYYY-MM-DD`) |
+| `start_time` | `VARCHAR(5)` | `NOT NULL` | 24h IST slot start (`"07:30"`) |
+| `end_time` | `VARCHAR(5)` | `NOT NULL` | 24h IST slot end (`"08:30"`) |
+| `starts_at` | `TIMESTAMPTZ` | `NOT NULL` | Exact UTC start timestamp (`Asia/Kolkata` presentation) |
+| `ends_at` | `TIMESTAMPTZ` | `NOT NULL`, `CHECK (ends_at > starts_at)` | Exact UTC end timestamp |
 | `capacity` | `INTEGER` | `NOT NULL`, `CHECK (capacity > 0)` | Max bookings (`1` for `ONE_ON_ONE`, e.g. `12–16` for `GROUP_CLASS`) |
 | `booked_count` | `INTEGER` | `NOT NULL`, default `0`, `CHECK (booked_count >= 0 AND booked_count <= capacity)` | Current confirmed bookings |
 | `status` | `ScheduleStatus` | `NOT NULL`, default `AVAILABLE` | Enum: `AVAILABLE`, `CANCELLED` |
@@ -241,9 +243,13 @@ Inside `prisma.$transaction`:
 
 ---
 
-## 6. Seeding & Environment Separation
+## 6. Migrations, Seeding & Environment Separation
 
-- **Seed Script (`backend/prisma/seed.js`):** Idempotent (`upsert`) script populating 4 fitness programs, 3 FitCore locations, 6 trainers, and a rolling 14-day schedule of realistic `GROUP_CLASS` and `ONE_ON_ONE` slots (including at least 1 intentionally full slot in test/demo fixtures so unavailable-slot UI handling can be demonstrated).
+- **Initial Migration (`20261209104800_init_business_schema`):** Includes Prisma-generated tables/indexes plus PostgreSQL `CHECK` constraints (`programs_duration_positive_chk`, `programs_session_support_chk`, `trainers_experience_non_negative_chk`, `session_schedules_capacity_positive_chk`, `session_schedules_booked_count_range_chk`, `session_schedules_time_order_chk`, `session_schedules_one_on_one_capacity_chk`, `bookings_normalized_email_chk`, `bookings_customer_name_length_chk`) and PL/pgSQL trigger `trg_validate_session_schedule_integrity` preventing trainer overlap and enforcing program/location/sessionType consistency.
+- **Migration Commands:**
+  - Development (`fitcore_dev` + `fitcore_shadow`): `npx.cmd prisma migrate dev`
+  - Testing (`fitcore_test` via `.env.test`): apply via `npx.cmd prisma migrate deploy` with `.env.test` loaded.
+- **Seed Script (`backend/prisma/seed.js`):** Idempotent (`upsert` + batch `createMany` for non-existing slots) script populating 4 fitness programs, 3 FitCore locations, 6 trainers, and 168 rolling 14-day schedules in `Asia/Kolkata` (including 1 full group slot and 1 full 1-on-1 slot backed by 3 consistent sample bookings). Repeated runs create `0` duplicates and preserve existing bookings. Run via `npx.cmd prisma db seed`.
 - **Development vs. Test Databases:**
-  - Development uses `DATABASE_URL` in `backend/.env` (e.g., `fitcore_dev`).
-  - Jest + Supertest loads `backend/.env.test` pointing to `fitcore_test`, resetting and seeding deterministic test fixtures before integration runs so development data is never corrupted.
+  - Development uses `DATABASE_URL` in `backend/.env` (`fitcore_dev`).
+  - Jest + Supertest loads `backend/.env.test` pointing to `fitcore_test`, verifies `current_database() === 'fitcore_test'` via `assertTestDatabase()`, and resets/seeds deterministic fixtures before integration runs.

@@ -1,9 +1,12 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
 const env = require("./config/env");
+const { AppError } = require("./utils/errors");
+const { generalApiLimiter } = require("./middleware/rateLimiters");
 const healthRouter = require("./routes/health");
+const catalogRouter = require("./routes/catalog");
+const bookingsRouter = require("./routes/bookings");
 
 const app = express();
 
@@ -17,21 +20,10 @@ app.use(
 );
 app.use(express.json({ limit: "16kb" }));
 
-const apiLimiter = rateLimit({
-  windowMs: env.RATE_LIMIT_WINDOW_MS,
-  max: env.RATE_LIMIT_MAX,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    error: {
-      code: "RATE_LIMITED",
-      message: "Too many requests. Please try again later.",
-    },
-  },
-});
-
-app.use("/api", apiLimiter);
+app.use("/api", generalApiLimiter);
 app.use("/api/health", healthRouter);
+app.use("/api", catalogRouter);
+app.use("/api/bookings", bookingsRouter);
 
 app.use((req, res) => {
   res.status(404).json({
@@ -43,8 +35,27 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error("Unhandled API error:", err.message);
-  res.status(err.statusCode || 500).json({
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
+      error: {
+        code: err.code,
+        message: err.message,
+        ...(err.details ? { details: err.details } : {}),
+      },
+    });
+  }
+
+  if (err && err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      error: {
+        code: "INVALID_JSON",
+        message: "Malformed JSON request body.",
+      },
+    });
+  }
+
+  console.error("Unhandled API error:", err && err.code ? err.code : "INTERNAL_ERROR");
+  return res.status(500).json({
     error: {
       code: "INTERNAL_ERROR",
       message: "An unexpected server error occurred.",

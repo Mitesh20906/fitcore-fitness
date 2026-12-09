@@ -3,6 +3,151 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum ProgramCategory {
+  STRENGTH
+  YOGA
+  CARDIO
+  PERSONAL_TRAINING
+}
+
+enum SessionType {
+  GROUP_CLASS
+  ONE_ON_ONE
+}
+
+enum ScheduleStatus {
+  AVAILABLE
+  CANCELLED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Program {
+  id                String            @id @default(uuid()) @db.Uuid
+  slug              String            @unique @db.VarChar(100)
+  name              String            @db.VarChar(120)
+  category          ProgramCategory
+  shortDescription  String            @map("short_description") @db.VarChar(240)
+  description       String            @db.Text
+  durationMinutes   Int               @map("duration_minutes")
+  difficultyLevel   String            @map("difficulty_level") @db.VarChar(40)
+  supportsGroup     Boolean           @default(true) @map("supports_group")
+  supportsOneOnOne  Boolean           @default(true) @map("supports_one_on_one")
+  imageUrl          String            @map("image_url") @db.VarChar(255)
+  isActive          Boolean           @default(true) @map("is_active")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  schedules SessionSchedule[]
+
+  @@index([category, isActive])
+  @@map("programs")
+}
+
+model Location {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique @db.VarChar(100)
+  name         String   @db.VarChar(120)
+  city         String   @db.VarChar(80)
+  addressLine  String   @map("address_line") @db.VarChar(200)
+  postalCode   String   @map("postal_code") @db.VarChar(20)
+  phone        String   @db.VarChar(30)
+  email        String   @db.VarChar(120)
+  openingHours String   @map("opening_hours") @db.VarChar(160)
+  amenities    String[]
+  imageUrl     String   @map("image_url") @db.VarChar(255)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  trainers  Trainer[]
+  schedules SessionSchedule[]
+
+  @@index([isActive])
+  @@map("locations")
+}
+
+model Trainer {
+  id              String   @id @default(uuid()) @db.Uuid
+  slug            String   @unique @db.VarChar(100)
+  locationId      String   @map("location_id") @db.Uuid
+  fullName        String   @map("full_name") @db.VarChar(120)
+  specialty       String   @db.VarChar(120)
+  bio             String   @db.Text
+  certifications  String   @db.VarChar(200)
+  experienceYears Int      @map("experience_years")
+  imageUrl        String   @map("image_url") @db.VarChar(255)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  location  Location          @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  schedules SessionSchedule[]
+
+  @@index([locationId, isActive])
+  @@map("trainers")
+}
+
+model SessionSchedule {
+  id          String         @id @default(uuid()) @db.Uuid
+  programId   String         @map("program_id") @db.Uuid
+  locationId  String         @map("location_id") @db.Uuid
+  trainerId   String         @map("trainer_id") @db.Uuid
+  sessionType SessionType    @map("session_type")
+  sessionDate DateTime       @map("session_date") @db.Date
+  startTime   String         @map("start_time") @db.VarChar(5)
+  endTime     String         @map("end_time") @db.VarChar(5)
+  startsAt    DateTime       @map("starts_at") @db.Timestamptz(6)
+  endsAt      DateTime       @map("ends_at") @db.Timestamptz(6)
+  capacity    Int
+  bookedCount Int            @default(0) @map("booked_count")
+  status      ScheduleStatus @default(AVAILABLE)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  program  Program   @relation(fields: [programId], references: [id], onDelete: Restrict)
+  location Location  @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  trainer  Trainer   @relation(fields: [trainerId], references: [id], onDelete: Restrict)
+  bookings Booking[]
+
+  @@index([programId, locationId, sessionType, sessionDate])
+  @@index([startsAt])
+  @@index([trainerId, startsAt])
+  @@map("session_schedules")
+}
+
+model Booking {
+  id               String        @id @default(uuid()) @db.Uuid
+  bookingReference String        @unique @map("booking_reference") @db.VarChar(32)
+  idempotencyKey   String        @unique @map("idempotency_key") @db.VarChar(64)
+  scheduleId       String        @map("schedule_id") @db.Uuid
+  customerName     String        @map("customer_name") @db.VarChar(120)
+  customerEmail    String        @map("customer_email") @db.VarChar(160)
+  customerPhone    String        @map("customer_phone") @db.VarChar(30)
+  status           BookingStatus @default(CONFIRMED)
+  emailStatus      EmailStatus   @default(PENDING) @map("email_status")
+  emailError       String?       @map("email_error") @db.VarChar(255)
+  emailSentAt      DateTime?     @map("email_sent_at") @db.Timestamptz(6)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  schedule SessionSchedule @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+
+  @@unique([scheduleId, customerEmail])
+  @@index([scheduleId])
+  @@map("bookings")
 }

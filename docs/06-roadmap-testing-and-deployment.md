@@ -74,10 +74,11 @@ Per project instructions, hosting providers will **not** be finalized until Phas
   - [x] Scaffold `backend/` (Express `5.3.0`, Prisma `6.19.3`, Zod `4.6.7`, Helmet, CORS, rate-limit, Jest, Supertest) on port `5002` with `/api/health` & `/api/health/db` (Nodemailer deferred to Phase 6).
   - [x] Create `.env.example` / `.env.test.example` templates and verify `npm audit` (frontend: `0` vulnerabilities; backend: `0` vulnerabilities in Express/Zod/CORS/Helmet/rate-limit, `22` transitive dev/CLI vulnerabilities [`18 moderate`, `4 high`] in `prisma` & `jest` requiring breaking `--force` upgrades left untouched).
   - [x] Provision PostgreSQL `fitcore_app` least-privilege role (`NOSUPERUSER NOCREATEDB NOCREATEROLE`) and isolated `fitcore_dev`, `fitcore_test`, and `fitcore_shadow` databases; verify `prisma validate` & `prisma generate`, `GET /api/health` (`200`), `GET /api/health/db` (`200`), Jest (`3/3` passing on `fitcore_test`), live browser UI connectivity at `http://localhost:3002`, and frontend lint/build.
-- **Phase 2 — Database & Backend Development**
-  - [ ] Author `prisma/schema.prisma`, run initial migration, and create `prisma/seed.js`.
-  - [ ] Build Express middleware, Zod validators, services, controllers, and REST routes (`/api/health`, `/programs`, `/locations`, `/trainers`, `/schedules`, `/bookings`).
-  - [ ] Implement transaction-safe capacity locking, idempotency key handling, and HMAC confirmation token verification.
+- **Phase 2 — Database & Backend Development** *(Complete & Verified)*
+  - [x] Author `prisma/schema.prisma` (5 models + enums + indexes), apply migration `20261209104800_init_business_schema` with `CHECK` constraints and overlap/consistency trigger to `fitcore_dev` and `fitcore_test`, and create idempotent `prisma/seed.js`.
+  - [x] Build Express middleware, Zod validators, services, and REST routes (`/api/health`, `/api/health/db`, `/api/programs`, `/api/locations`, `/api/trainers`, `/api/schedules`, `/api/bookings`, `/api/bookings/:reference`).
+  - [x] Implement transaction-safe atomic capacity locking, strict idempotency replay/conflict checks, `emailStatus: "PENDING"` stub (Nodemailer deferred to Phase 6), and HMAC `X-Confirmation-Token` header verification.
+  - [x] Verify all 3 Jest + Supertest suites (`19/19` tests passing on `fitcore_test`, `88.48%` statement coverage) and manual API checks against `fitcore_dev`.
 - **Phase 3 — Design System & Light/Dark Theme**
   - [ ] Define centralized CSS-variable tokens (`light` & `dark`) and configure Tailwind + shadcn/ui components.
   - [ ] Implement `ThemeProvider`, no-flash script, `ThemeToggle`, responsive Navbar, and Footer.

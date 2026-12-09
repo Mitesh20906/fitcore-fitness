@@ -1,7 +1,7 @@
 # FitCore Fitness — Fitness Studio & Online Booking System
 
 **Internship Task 2:** Public Website + 3-Step Online Booking Flow (Fitness)  
-**Current Status:** Phase 1 — Workspace and Environment Setup (Complete & Verified)  
+**Current Status:** Phase 2 — Database and Backend Development (Complete & Verified)  
 
 ---
 
@@ -36,50 +36,50 @@ Fitness Task-2/
 
 ---
 
-## Installed Package Highlights
+## Implemented Backend Endpoints (Phase 2)
 
-- **Frontend:** `next@16.5.1`, `react@19.3.1`, `react-dom@19.3.1`, `tailwindcss@4.3.3`, `lucide-react@1.89.0`, `shadcn@4.24.1`, `radix-ui@1.8.4`, `eslint@^10`, `eslint-config-next@16.5.1`
-- **Backend:** `express@^5.3.0`, `@prisma/client@^6.19.3`, `prisma@^6.19.3`, `zod@^4.6.7`, `dotenv@^17.4.2`, `cors@^2.8.6`, `helmet@^8.3.1`, `express-rate-limit@^8.7.5`, `jest@^30.5.2`, `supertest@^7.3.2` *(Nodemailer deferred to Phase 6)*
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Basic API health check |
+| `GET` | `/api/health/db` | Live PostgreSQL connectivity check |
+| `GET` | `/api/programs` | List active fitness programs (`category`, `sessionType` filters) |
+| `GET` | `/api/locations` | List active FitCore studio locations with active trainer counts |
+| `GET` | `/api/trainers` | List active trainers (`locationId`, `programId` filters) |
+| `GET` | `/api/schedules` | List upcoming schedules in `Asia/Kolkata` with `spotsRemaining` & availability |
+| `POST` | `/api/bookings` | Zod-validated, transaction-safe, idempotent booking creation (`emailStatus: PENDING`) |
+| `GET` | `/api/bookings/:reference` | Private confirmation lookup requiring signed `X-Confirmation-Token` header |
 
 ---
 
-## Local Setup (Phase 1)
+## Local Setup & Commands (Phase 2)
 
 ### Prerequisites
 
-- Node.js `v24.22.3` (use `npm.cmd` and `npx.cmd` in Windows PowerShell if `.ps1` execution is restricted)
-- PostgreSQL `17.12` running on port `5432`
-- Git `2.56.1`
+- Node.js `v24.22.3` (use `npm.cmd` and `npx.cmd` in Windows PowerShell)
+- PostgreSQL `17.12` running on port `5432` with `fitcore_app` owning `fitcore_dev`, `fitcore_test`, and `fitcore_shadow`
 
-### 1. Database Provisioning (Manual PostgreSQL Admin Step)
-
-Connect to PostgreSQL (`127.0.0.1:5432`) as administrator (`postgres`) via `psql` or pgAdmin and run:
-
-```sql
-CREATE ROLE fitcore_app WITH LOGIN PASSWORD 'REPLACE_WITH_STRONG_PASSWORD' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-CREATE DATABASE fitcore_dev OWNER fitcore_app;
-CREATE DATABASE fitcore_test OWNER fitcore_app;
-CREATE DATABASE fitcore_shadow OWNER fitcore_app;
-```
-
-### 2. Backend Setup
+### Backend Setup, Migrations, Seed & Tests
 
 ```powershell
 cd backend
 npm.cmd install
-npx.cmd prisma generate
 copy .env.example .env
 copy .env.test.example .env.test
-# Update DATABASE_URL (and SHADOW_DATABASE_URL in .env) with your fitcore_app password
+# Configure DATABASE_URL, SHADOW_DATABASE_URL, and BOOKING_TOKEN_SECRET in .env and .env.test
+
+npx.cmd prisma generate
+npx.cmd prisma migrate dev
+npx.cmd prisma db seed
+
+# Run isolated automated tests (fitcore_test)
 npm.cmd test
+npm.cmd run test:coverage
+
+# Start development API server on port 5002
 npm.cmd run dev
 ```
 
-Health check endpoints:
-- `GET http://localhost:5002/api/health`
-- `GET http://localhost:5002/api/health/db`
-
-### 3. Frontend Setup
+### Frontend Setup
 
 ```powershell
 cd frontend

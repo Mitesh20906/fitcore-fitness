@@ -44,43 +44,44 @@
 ### 2.1 Detailed Endpoint Specifications
 
 #### `GET /api/schedules`
-- **Query Parameters (Zod validated):**
-  - `programId` (UUID, required)
-  - `locationId` (UUID, required)
-  - `sessionType` (`GROUP_CLASS` | `ONE_ON_ONE`, required)
-  - `date` (`YYYY-MM-DD`, optional — returns slots for that date, or upcoming 14 days if omitted)
+- **Query Parameters (Zod validated, all optional filters):**
+  - `programId` (UUID, optional)
+  - `locationId` (UUID, optional)
+  - `sessionType` (`GROUP_CLASS` | `ONE_ON_ONE`, optional)
+  - `date` (`YYYY-MM-DD`, optional — IST calendar date)
   - `trainerId` (UUID, optional)
-- **Response (`200 OK`):** Returns slots including `id`, `sessionDate`, `startTime`, `endTime`, `sessionType`, `trainer` (`id`, `fullName`, `specialty`), `capacity`, `spotsRemaining`, and `availabilityStatus` (`AVAILABLE`, `FULL`, `CANCELLED`). Fully booked slots are returned with `spotsRemaining: 0` and `availabilityStatus: "FULL"` so the UI can clearly display them as disabled/unavailable.
+- **Response (`200 OK`):** Returns `{ schedules, count }` where each slot includes `id`, `sessionType`, `sessionDate` (`Asia/Kolkata` `YYYY-MM-DD`), `startTime` (`HH:mm`), `endTime` (`HH:mm`), `startsAt`, `endsAt`, `timezone: "Asia/Kolkata"`, `capacity`, `bookedCount`, `spotsRemaining`, `isAvailable`, `availabilityStatus` (`AVAILABLE` | `FULL`), `program`, `location`, and `trainer`. Fully booked slots return `spotsRemaining: 0`, `isAvailable: false`, and `availabilityStatus: "FULL"`.
 
 #### `POST /api/bookings`
-- **Request Body (Zod validated):**
+- **Request Body (Zod strict schema):**
   - `scheduleId`: UUID (required)
-  - `idempotencyKey`: UUID v4 string generated per wizard checkout session (required)
-  - `customerName`: trimmed string, 2–100 chars (required)
+  - `idempotencyKey`: UUID (required)
+  - `customerName`: trimmed string, 2–100 chars, letters/spaces/periods/hyphens/apostrophes (required)
   - `customerEmail`: trimmed lowercase email, max 160 chars (required)
-  - `customerPhone`: trimmed phone string matching 7–20 valid phone chars/digits (required)
-- **Success Response (`201 Created`, or `200 OK` if idempotent replay):**
+  - `customerPhone`: trimmed phone string (`+`, digits, spaces, parentheses, dots, hyphens) with 10–15 digits (required)
+- **Success Response (`201 Created`, or `200 OK` if matching `idempotentReplay`):**
   ```json
   {
     "booking": {
-      "bookingReference": "FC-20261210-A7K2",
+      "bookingReference": "FC-20261209-UDU668",
       "status": "CONFIRMED",
-      "emailStatus": "SENT",
-      "programName": "Barbell Strength Foundations",
-      "locationName": "FitCore Downtown Flagship",
+      "emailStatus": "PENDING",
+      "customerName": "Riya Sharma",
+      "maskedEmail": "r***@fitcore.example",
       "sessionType": "GROUP_CLASS",
       "sessionDate": "2026-12-10",
-      "startTime": "07:30",
-      "endTime": "08:30",
-      "trainerName": "Aarav Mehta"
+      "startTime": "06:30",
+      "endTime": "07:30",
+      "timezone": "Asia/Kolkata"
     },
-    "confirmationToken": "<hmac-signed-token>"
+    "confirmationToken": "<hmac-signed-token>",
+    "idempotentReplay": false
   }
   ```
 - **Error Responses:**
-  - `400 Bad Request` (`VALIDATION_ERROR`) — invalid or missing fields.
+  - `400 Bad Request` (`VALIDATION_ERROR`) — invalid, missing, or extra strict fields.
   - `404 Not Found` (`SCHEDULE_NOT_FOUND`) — `scheduleId` does not exist.
-  - `409 Conflict` (`SLOT_FULL` / `SLOT_UNAVAILABLE` / `DUPLICATE_BOOKING`) — capacity exhausted, past/cancelled slot, or same email already booked this slot.
+  - `409 Conflict` (`SLOT_FULL` / `SCHEDULE_PAST` / `SCHEDULE_UNAVAILABLE` / `DUPLICATE_BOOKING` / `IDEMPOTENCY_KEY_CONFLICT`) — capacity exhausted, past/cancelled slot, same email already booked this slot, or same `idempotencyKey` reused with a different request payload.
   - `429 Too Many Requests` (`RATE_LIMITED`) — excessive booking attempts from the same IP.
 
 #### `GET /api/bookings/:reference` (Header: `X-Confirmation-Token: <confirmationToken>`)
