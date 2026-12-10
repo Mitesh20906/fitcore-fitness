@@ -1,7 +1,7 @@
 # FitCore Fitness — Fitness Studio & Online Booking System
 
 **Internship Task 2:** Public Website + 3-Step Online Booking Flow (Fitness)  
-**Current Status:** Phase 2 — Database and Backend Development (Complete & Verified)  
+**Current Status:** Phase 3 — Design System and Light/Dark Theme (Complete & Verified)  
 
 ---
 
@@ -19,7 +19,7 @@ Full architecture, database design, API contracts, UI/UX design tokens, and road
 Fitness Task-2/
 ├── frontend/          # Next.js 16.5.1 App Router (JavaScript, Tailwind CSS 4.3.3, shadcn/ui, Lucide) — Port 3002
 ├── backend/           # Express.js 5.3.0 REST API + Prisma 6.19.3 + Zod 4.6.7 + Jest/Supertest — Port 5002
-├── docs/              # Phase 0–9 planning, architecture, DB, API, UI/UX & roadmap docs
+├── docs/              # Phase 0–9 planning, architecture, DB, API, UI/UX, roadmap & evidence screenshots
 ├── .gitignore
 └── README.md
 ```
@@ -33,6 +33,16 @@ Fitness Task-2/
 | Frontend (Next.js) | `3002` | `3003` |
 | Backend (Express.js) | `5002` | `5003` |
 | PostgreSQL | `5432` | `5432` |
+
+---
+
+## Phase 3 Design System & Theme Highlights
+
+- **Brand Identity:** **FitCore Fitness** — *Train Strong. Live Better.*
+- **Centralized Tokens:** Defined in [frontend/src/styles/tokens.css](./frontend/src/styles/tokens.css) and mapped in [frontend/src/app/globals.css](./frontend/src/app/globals.css) (`#C2410C` primary orange on `#F8FAFC`/`#FFFFFF` in Light mode; `#FB923C` primary accent on `#111827`/`#1F2937` in Dark mode).
+- **Theme System:** Custom zero-dependency `ThemeProvider` (`useSyncExternalStore`) + blocking pre-paint initialization script in `layout.js` supporting **Light**, **Dark**, and **System** modes persisted via `fitcore-theme` in `localStorage` with zero FOUC or hydration mismatch warnings.
+- **Reusable UI & Layout Foundation:** 15 `shadcn/ui` primitives + shared `BrandLogo`, `ThemeSwitcher`, `Container`, `SectionHeading`, `LoadingState`, `EmptyState`, `ErrorState`, `SuccessState`, `SiteHeader` (desktop + mobile `Sheet` drawer), and `SiteFooter`.
+- **Temporary Preview:** `/` hosts a temporary Phase 3 design-system preview (including live backend & PostgreSQL connectivity checks), to be replaced by public pages in Phase 4 and excluded from production sitemaps.
 
 ---
 
@@ -51,14 +61,14 @@ Fitness Task-2/
 
 ---
 
-## Local Setup & Commands (Phase 2)
+## Local Setup & Commands
 
 ### Prerequisites
 
 - Node.js `v24.22.3` (use `npm.cmd` and `npx.cmd` in Windows PowerShell)
 - PostgreSQL `17.12` running on port `5432` with `fitcore_app` owning `fitcore_dev`, `fitcore_test`, and `fitcore_shadow`
 
-### Backend Setup, Migrations, Seed & Tests
+### Backend
 
 ```powershell
 cd backend
@@ -70,16 +80,11 @@ copy .env.test.example .env.test
 npx.cmd prisma generate
 npx.cmd prisma migrate dev
 npx.cmd prisma db seed
-
-# Run isolated automated tests (fitcore_test)
 npm.cmd test
-npm.cmd run test:coverage
-
-# Start development API server on port 5002
 npm.cmd run dev
 ```
 
-### Frontend Setup
+### Frontend
 
 ```powershell
 cd frontend

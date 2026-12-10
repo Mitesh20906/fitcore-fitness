@@ -8,55 +8,63 @@
 ## 1. Visual Direction & Brand Identity
 
 - **Brand:** FitCore Fitness
-- **Tone:** Disciplined, welcoming, energetic yet calm (bridging strength training and yoga).
-- **Layout Philosophy:** Clean editorial grids, generous whitespace, crisp typography, subtle borders, and purposeful accent color—avoiding heavy parallax, neon clutter, or distracting animations.
+- **Tagline:** *Train Strong. Live Better.*
+- **Logo:** Text-based **FitCore Fitness** mark paired with a Lucide `Dumbbell` icon badge (`src/components/shared/brand-logo.jsx`).
+- **Tone:** Disciplined, welcoming, energetic yet calm (bridging strength gyms and yoga studios).
+- **Layout Philosophy:** Clean editorial grids, generous whitespace, crisp typography, subtle borders, and purposeful orange accent color—avoiding heavy parallax, neon clutter, or distracting animations.
 
 ---
 
 ## 2. Design-Token Strategy (CSS Variables)
 
-All colors, surfaces, borders, radii, and focus rings are defined centrally as CSS custom properties in `frontend/src/styles/tokens.css` (imported into `globals.css`) and mapped to Tailwind CSS and `shadcn/ui` theme tokens. **No hard-coded hex colors inside page components.**
+All colors, surfaces, borders, radii, spacing, and shadows are defined centrally as CSS custom properties in `frontend/src/styles/tokens.css`, imported into `frontend/src/app/globals.css`, and mapped to Tailwind CSS v4 (`@theme inline`) and `shadcn/ui` tokens. **Components use semantic token classes rather than hardcoded hex colors.**
 
-### 2.1 Semantic Token Map
+### 2.1 Semantic Token Map (Verified in Phase 3)
 
 | Token | Light Mode (`:root`) | Dark Mode (`.dark`) | Purpose |
 | :--- | :--- | :--- | :--- |
-| `--background` | `#F8FAFC` (Crisp Off-White) | `#0B0F14` (Deep Slate Charcoal) | Page canvas |
-| `--foreground` | `#0F172A` (Slate 900) | `#F1F5F9` (Slate 100) | Primary text |
-| `--card` | `#FFFFFF` | `#121821` | Card & form surfaces |
-| `--card-foreground` | `#0F172A` | `#F1F5F9` | Card text |
-| `--muted` | `#F1F5F9` | `#1E293B` | Subtle secondary surfaces / skeletons |
-| `--muted-foreground` | `#475569` | `#94A3B8` | Helper text & metadata (`>= 4.5:1` contrast) |
-| `--primary` | `#0F766E` (Deep Athletic Teal) | `#14B8A6` (Bright Teal) | Primary CTAs & active step indicators |
-| `--primary-foreground` | `#FFFFFF` | `#042F2E` | Text on primary buttons |
-| `--secondary` | `#E2E8F0` | `#1E293B` | Secondary buttons & filter chips |
-| `--accent` | `#EA580C` (Warm Amber/Energy Accent) | `#FB923C` | Highlights & promotional badges |
-| `--destructive` | `#DC2626` | `#EF4444` | Form errors & unavailable/alert states |
-| `--success` | `#15803D` | `#22C55E` | Booking confirmed & available badges |
-| `--border` | `#CBD5E1` | `#263244` | Card & input borders |
-| `--ring` | `#0F766E` | `#2DD4BF` | Keyboard focus indicator ring |
-| `--radius` | `0.625rem` (`10px`) | `0.625rem` (`10px`) | Consistent border radius |
-
-> Note: Exact contrast ratios will be verified in Phase 3 & Phase 7 using contrast checks to ensure `>= 4.5:1` for normal text and `>= 3:1` for large text and interactive borders in both modes.
-
----
-
-## 3. Light & Dark Theme Persistence Strategy
-
-1. **Class-Based Toggling:** Tailwind configured with `darkMode: "class"` toggling `.dark` on `<html>`.
-2. **Persistence:** Selected theme (`"light"` or `"dark"`) stored in `localStorage` under key `fitcore-theme`.
-3. **Default Behavior:** On first visit (no saved preference), respect `window.matchMedia("(prefers-color-scheme: dark)")`, defaulting to `"light"` if unavailable.
-4. **No-Flash Hydration:** A tiny inline blocking script in root `layout.js` reads `fitcore-theme` before first paint so dark-mode users never see a bright white flash on reload.
-5. **Accessible Toggle:** Header includes a `<button>` with `aria-label` announcing current/target mode (e.g., `"Switch to dark mode"`).
+| `--background` | `#F8FAFC` | `#111827` | Page canvas (`17.06:1` / `16.96:1` text contrast) |
+| `--foreground` | `#0F172A` | `#F8FAFC` | Primary text |
+| `--card` / `--popover` | `#FFFFFF` | `#1F2937` | Card, popover & dialog surfaces |
+| `--card-foreground` | `#0F172A` | `#F8FAFC` | Card text (`14.03:1` in dark) |
+| `--primary` | `#C2410C` | `#FB923C` | Brand primary CTAs & active accents (`5.18:1` / `7.84:1` button contrast) |
+| `--primary-foreground` | `#FFFFFF` | `#111827` | Text on primary buttons |
+| `--secondary` | `#E2E8F0` | `#374151` | Secondary buttons & chips |
+| `--secondary-foreground` | `#0F172A` | `#F8FAFC` | Text on secondary surfaces |
+| `--accent` / `--accent-foreground` | `#FFEDD5` / `#9A3412` | `#431407` / `#FED7AA` | Warm highlights & dropdown focus |
+| `--muted` / `--muted-foreground` | `#F1F5F9` / `#475569` | `#1E293B` / `#CBD5E1` | Subtle surfaces & secondary copy (`7.58:1` / `9.89:1` on card) |
+| `--border` | `#CBD5E1` | `#374151` | Card & section dividers |
+| `--input` | `#64748B` | `#94A3B8` | High-contrast form control boundaries (`>= 3:1` non-text contrast) |
+| `--ring` | `#C2410C` | `#FB923C` | Keyboard `:focus-visible` ring |
+| `--success-surface` / `--success-foreground` | `#DCFCE7` / `#14532D` | `#052E16` / `#86EFAC` | Available & confirmed badges (`8.30:1` / `10.62:1`) |
+| `--warning-surface` / `--warning-foreground` | `#FEF3C7` / `#78350F` | `#451A03` / `#FDE68A` | Low-spot warning badges (`8.15:1` / `12.03:1`) |
+| `--destructive-surface` / `--destructive-foreground` | `#FEE2E2` / `#991B1B` | `#450A0A` / `#FCA5A5` | Error alerts & validation text (`6.80:1` / `8.51:1`) |
+| `--disabled` / `--disabled-foreground` | `#E2E8F0` / `#64748B` | `#1F2937` / `#94A3B8` | Disabled controls |
+| `--radius` | `0.625rem` (`10px`) | `0.625rem` (`10px`) | Base border radius |
+| `--shadow-sm` / `--shadow-md` | Subtle slate shadows | Deeper dark shadows | Card & popover elevation |
 
 ---
 
-## 4. Typography, Spacing & Component Rules
+## 3. Light, Dark & System Theme Implementation (Phase 3)
 
-- **Fonts:** `Plus Jakarta Sans` (headings/UI) and `Inter` (body copy) loaded via `next/font/google` for zero layout shift.
-- **Type Scale:** Clear hierarchy (`h1` `2.25rem–3rem`, `h2` `1.75rem–2.25rem`, `h3` `1.25rem`, `body` `1rem` / `16px` minimum).
-- **Spacing:** Consistent `4px`/`8px` Tailwind scale; section vertical padding `py-12 md:py-20`; max container width `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`.
-- **UI Components (`shadcn/ui`):** `Button`, `Card`, `Badge`, `Input`, `Label`, `Select`, `RadioGroup`, `Alert`, `Skeleton`, `Separator`, `Sheet` (accessible mobile navigation drawer).
+1. **No External Theme Dependency Needed:** Implemented directly with React's `useSyncExternalStore` in `frontend/src/components/theme/theme-provider.jsx` + `DropdownMenu` switcher (`frontend/src/components/theme/theme-switcher.jsx`) without adding `next-themes`, avoiding extra bundle weight and SSR/hydration mismatches.
+2. **Supported Modes:** `"light"`, `"dark"`, and `"system"` (default when `localStorage.getItem("fitcore-theme")` is absent).
+3. **FOUC Prevention:** Root `layout.js` includes `<meta name="color-scheme" content="light dark">` and a minimal inline blocking script before first paint that resolves the stored or OS scheme and applies `.dark`/`.light` on `<html>` + updates `<meta name="color-scheme">` prior to render.
+4. **Live Sync:** Subscribes to `window.matchMedia("(prefers-color-scheme: dark)")` `change` events (when `"system"` is active) and `storage` events across tabs.
+
+---
+
+## 4. Typography, Spacing, Components & Phase 3 Verification
+
+- **Fonts (`next/font/google`):** `Plus Jakarta Sans` (`--font-heading`), `Inter` (`--font-sans`), and `JetBrains Mono` (`--font-mono` for booking references).
+- **Spacing & Breakpoints:** Container `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`; verified zero horizontal overflow across `375px` (Mobile), `768px` (Tablet), `1024px` (Laptop), and `1440px` (Desktop).
+- **Installed `shadcn/ui` Components (`15`):** `Button`, `Card`, `Input`, `Label`, `Select`, `Textarea`, `Checkbox`, `RadioGroup`, `Badge`, `Alert`, `Skeleton`, `Separator`, `Dialog`, `Sheet`, `DropdownMenu`.
+- **Shared Components (`8`):** `BrandLogo`, `ThemeSwitcher`, `Container`, `SectionHeading`, `LoadingState`, `EmptyState`, `ErrorState`, `SuccessState`, plus `SiteHeader` and `SiteFooter`.
+- **Browser Evidence (`docs/evidence/phase-3/`):**
+  - [light-desktop.png](./evidence/phase-3/light-desktop.png)
+  - [dark-desktop.png](./evidence/phase-3/dark-desktop.png)
+  - [mobile-375.png](./evidence/phase-3/mobile-375.png)
+- **Accessibility Notes:** Verified `0` console errors, `0` hydration errors, skip link, keyboard focus indicators, `Escape` dismissal on mobile `Sheet`, and semantic HTML landmarks (`header`, `nav`, `main`, `footer`). Full screen-reader testing and automated `axe`/Lighthouse runs remain scoped for Phase 7.
 
 ---
 

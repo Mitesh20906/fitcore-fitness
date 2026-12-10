@@ -79,9 +79,10 @@ Per project instructions, hosting providers will **not** be finalized until Phas
   - [x] Build Express middleware, Zod validators, services, and REST routes (`/api/health`, `/api/health/db`, `/api/programs`, `/api/locations`, `/api/trainers`, `/api/schedules`, `/api/bookings`, `/api/bookings/:reference`).
   - [x] Implement transaction-safe atomic capacity locking, strict idempotency replay/conflict checks, `emailStatus: "PENDING"` stub (Nodemailer deferred to Phase 6), and HMAC `X-Confirmation-Token` header verification.
   - [x] Verify all 3 Jest + Supertest suites (`19/19` tests passing on `fitcore_test`, `88.48%` statement coverage) and manual API checks against `fitcore_dev`.
-- **Phase 3 — Design System & Light/Dark Theme**
-  - [ ] Define centralized CSS-variable tokens (`light` & `dark`) and configure Tailwind + shadcn/ui components.
-  - [ ] Implement `ThemeProvider`, no-flash script, `ThemeToggle`, responsive Navbar, and Footer.
+- **Phase 3 — Design System & Light/Dark Theme** *(Complete & Verified)*
+  - [x] Define centralized CSS-variable tokens (`frontend/src/styles/tokens.css`, light & dark) and map Tailwind v4 + 15 `shadcn/ui` components (`Button`, `Card`, `Input`, `Label`, `Select`, `Textarea`, `Checkbox`, `RadioGroup`, `Badge`, `Alert`, `Skeleton`, `Separator`, `Dialog`, `Sheet`, `DropdownMenu`).
+  - [x] Implement custom `ThemeProvider` (`useSyncExternalStore`, no `next-themes` dependency needed), pre-paint `<head>` FOUC-prevention script, `ThemeSwitcher` (Light/Dark/System), shared UI state components, `SiteHeader` (desktop + mobile `Sheet`), `SiteFooter`, and temporary Phase 3 preview on `/`.
+  - [x] Verify browser Light/Dark/reload persistence, zero console/hydration errors, zero overflow at `375px`/`768px`/`1024px`/`1440px`, backend connectivity (`19/19` Jest tests passing), frontend lint/build, and capture evidence screenshots under `docs/evidence/phase-3/` (Note: `emulateMedia()` was unsupported in the headless browser sandbox, so OS-dark `system` switching was verified structurally via `matchMedia` listener while `system` -> OS light resolved cleanly).
 - **Phase 4 — Public Website Development**
   - [ ] Build Home, About Us, Fitness Programs, Locations, Trainers, Membership Plans, and Contact Us pages.
   - [ ] Integrate catalog APIs with Loading, Empty, and Error states.
