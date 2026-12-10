@@ -1,7 +1,7 @@
 # FitCore Fitness — Fitness Studio & Online Booking System
 
 **Internship Task 2:** Public Website + 3-Step Online Booking Flow (Fitness)  
-**Current Status:** Phase 3 — Design System and Light/Dark Theme (Complete & Verified)  
+**Current Status:** Phase 4 — Public Website Development (Complete & Verified)  
 
 ---
 
@@ -26,23 +26,27 @@ Fitness Task-2/
 
 ---
 
-## Local Port Assignments
+## Public Website Routes (Phase 4)
 
-| Service | Development Port | Isolated Test Port |
+| Route | Purpose | Data Source |
 | :--- | :--- | :--- |
-| Frontend (Next.js) | `3002` | `3003` |
-| Backend (Express.js) | `5002` | `5003` |
-| PostgreSQL | `5432` | `5432` |
+| `/` | Public Home (hero, featured programs/trainers/studios, Why FitCore, memberships intro, FAQ, final CTA) | `GET /api/programs`, `/trainers`, `/locations` |
+| `/about` | Brand story, mission, vision, training philosophy, facilities, and values | Static editorial + local studio imagery |
+| `/programs` | Filterable catalog of Strength, Yoga, Cardio, and Personal Training programs | `GET /api/programs` |
+| `/locations` | Three fictional Bengaluru studio branches with addresses, hours, amenities, and coach counts | `GET /api/locations` |
+| `/trainers` | Coach directory with location-based filtering | `GET /api/trainers`, `GET /api/locations` |
+| `/memberships` | Informational comparison of Basic, Premium, and Personal Training plans (enquiry-based pricing) | Static editorial |
+| `/contact` | Informational studio contact directory, operating hours, enquiry guidance, and FAQs | `GET /api/locations` |
+| `/booking` | Temporary Phase 5 placeholder preserving non-sensitive program/location/trainer selections | Query params + catalog lookup |
 
 ---
 
-## Phase 3 Design System & Theme Highlights
+## Local Image Assets & Licensing
 
-- **Brand Identity:** **FitCore Fitness** — *Train Strong. Live Better.*
-- **Centralized Tokens:** Defined in [frontend/src/styles/tokens.css](./frontend/src/styles/tokens.css) and mapped in [frontend/src/app/globals.css](./frontend/src/app/globals.css) (`#C2410C` primary orange on `#F8FAFC`/`#FFFFFF` in Light mode; `#FB923C` primary accent on `#111827`/`#1F2937` in Dark mode).
-- **Theme System:** Custom zero-dependency `ThemeProvider` (`useSyncExternalStore`) + blocking pre-paint initialization script in `layout.js` supporting **Light**, **Dark**, and **System** modes persisted via `fitcore-theme` in `localStorage` with zero FOUC or hydration mismatch warnings.
-- **Reusable UI & Layout Foundation:** 15 `shadcn/ui` primitives + shared `BrandLogo`, `ThemeSwitcher`, `Container`, `SectionHeading`, `LoadingState`, `EmptyState`, `ErrorState`, `SuccessState`, `SiteHeader` (desktop + mobile `Sheet` drawer), and `SiteFooter`.
-- **Temporary Preview:** `/` hosts a temporary Phase 3 design-system preview (including live backend & PostgreSQL connectivity checks), to be replaced by public pages in Phase 4 and excluded from production sitemaps.
+All images under `frontend/public/images/` are stored locally with zero external image URLs:
+- **AI-Generated Local Studio Photography (project-owned):** `hero-fitness.jpg`, `programs/yoga.jpg`, `locations/midtown-athletic.jpg`
+- **Derived Cropped Studio Photography (from the locally generated studio renders):** `programs/strength.jpg`, `programs/cardio.jpg`, `programs/personal-training.jpg`, `locations/downtown-flagship.jpg`, `locations/westside-yoga.jpg`
+- **Locally Rendered Illustrative Coach Portraits:** `trainers/*.jpg` (6 FitCore coaching team monogram/portrait cards)
 
 ---
 

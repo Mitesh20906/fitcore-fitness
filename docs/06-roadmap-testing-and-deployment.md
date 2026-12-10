@@ -83,9 +83,11 @@ Per project instructions, hosting providers will **not** be finalized until Phas
   - [x] Define centralized CSS-variable tokens (`frontend/src/styles/tokens.css`, light & dark) and map Tailwind v4 + 15 `shadcn/ui` components (`Button`, `Card`, `Input`, `Label`, `Select`, `Textarea`, `Checkbox`, `RadioGroup`, `Badge`, `Alert`, `Skeleton`, `Separator`, `Dialog`, `Sheet`, `DropdownMenu`).
   - [x] Implement custom `ThemeProvider` (`useSyncExternalStore`, no `next-themes` dependency needed), pre-paint `<head>` FOUC-prevention script, `ThemeSwitcher` (Light/Dark/System), shared UI state components, `SiteHeader` (desktop + mobile `Sheet`), `SiteFooter`, and temporary Phase 3 preview on `/`.
   - [x] Verify browser Light/Dark/reload persistence, zero console/hydration errors, zero overflow at `375px`/`768px`/`1024px`/`1440px`, backend connectivity (`19/19` Jest tests passing), frontend lint/build, and capture evidence screenshots under `docs/evidence/phase-3/` (Note: `emulateMedia()` was unsupported in the headless browser sandbox, so OS-dark `system` switching was verified structurally via `matchMedia` listener while `system` -> OS light resolved cleanly).
-- **Phase 4 — Public Website Development**
-  - [ ] Build Home, About Us, Fitness Programs, Locations, Trainers, Membership Plans, and Contact Us pages.
-  - [ ] Integrate catalog APIs with Loading, Empty, and Error states.
+- **Phase 4 — Public Website Development** *(Complete & Verified)*
+  - [x] Build Home (`/`), About Us (`/about`), Fitness Programs (`/programs`), Locations (`/locations`), Trainers (`/trainers`), Membership Plans (`/memberships` with enquiry-based pricing), Contact Us (`/contact` informational), and temporary `/booking` placeholder preserving query selections.
+  - [x] Integrate `GET /api/programs`, `GET /api/locations`, and `GET /api/trainers` via `src/lib/api.js` and `useAsyncData` with Loading, Empty, Error, and Retry recovery states (and zero build-time dependency on a running local backend).
+  - [x] Verify navigation across all routes, category & location filters, backend-unavailable error/retry recovery, Light/Dark theme persistence across pages, responsive widths (`375px`/`768px`/`1024px`/`1440px`), `0` console/hydration errors, `19/19` backend regression tests, `eslint`/`next build`, and `docs/evidence/phase-4/` screenshots.
+  - *Known Limitations:* Interactive 3-step booking flow (`/book`) and full SEO (`sitemap.xml`, `robots.txt`, Open Graph/canonical audit) are deferred to Phases 5 and 6; `backend` retains `22` unresolved transitive dev/CLI `npm audit` findings (`18 moderate`, `4 high`) in `prisma` & `jest`.
 - **Phase 5 — Three-Step Booking Flow & API Integration**
   - [ ] Build Step 1 (Service), Step 2 (Schedule & Trainer with full/empty slot handling), Step 3 (Personal Details & Review), and `/booking/confirmation`.
   - [ ] Wire idempotency key generation and accessible client/server validation errors.

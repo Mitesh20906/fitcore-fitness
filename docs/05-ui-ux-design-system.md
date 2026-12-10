@@ -64,6 +64,10 @@ All colors, surfaces, borders, radii, spacing, and shadows are defined centrally
   - [light-desktop.png](./evidence/phase-3/light-desktop.png)
   - [dark-desktop.png](./evidence/phase-3/dark-desktop.png)
   - [mobile-375.png](./evidence/phase-3/mobile-375.png)
+- **Phase 4 Public Website & Image Assets (`docs/evidence/phase-4/`):**
+  - Activated all 7 public routes (`/`, `/about`, `/programs`, `/locations`, `/trainers`, `/memberships`, `/contact`) plus temporary `/booking` Phase 5 placeholder using reusable API client (`src/lib/api.js`), `useAsyncData` hook (`src/lib/use-async-data.js`), `ProgramCard`, `LocationCard`, `TrainerCard`, and `FaqSection`.
+  - Local photography & illustrative trainer portraits stored under `frontend/public/images/` (zero external image URLs; all optimized via `next/image`).
+  - Screenshots: [home-light.png](./evidence/phase-4/home-light.png), [home-dark.png](./evidence/phase-4/home-dark.png), [programs.png](./evidence/phase-4/programs.png), [locations.png](./evidence/phase-4/locations.png), [trainers.png](./evidence/phase-4/trainers.png), [memberships.png](./evidence/phase-4/memberships.png), [mobile-home.png](./evidence/phase-4/mobile-home.png).
 - **Accessibility Notes:** Verified `0` console errors, `0` hydration errors, skip link, keyboard focus indicators, `Escape` dismissal on mobile `Sheet`, and semantic HTML landmarks (`header`, `nav`, `main`, `footer`). Full screen-reader testing and automated `axe`/Lighthouse runs remain scoped for Phase 7.
 
 ---

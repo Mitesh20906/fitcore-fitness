@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import BrandLogo from "@/components/shared/brand-logo";
 import Container from "@/components/shared/container";
 import ThemeSwitcher from "@/components/theme/theme-switcher";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,19 +16,26 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
-export const PLANNED_NAV_ITEMS = [
-  { label: "Home", href: "/", implemented: true },
-  { label: "About", href: null, implemented: false, phase: "Phase 4" },
-  { label: "Programs", href: null, implemented: false, phase: "Phase 4" },
-  { label: "Locations", href: null, implemented: false, phase: "Phase 4" },
-  { label: "Trainers", href: null, implemented: false, phase: "Phase 4" },
-  { label: "Memberships", href: null, implemented: false, phase: "Phase 4" },
-  { label: "Contact", href: null, implemented: false, phase: "Phase 4" },
+export const NAV_ITEMS = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Programs", href: "/programs" },
+  { label: "Locations", href: "/locations" },
+  { label: "Trainers", href: "/trainers" },
+  { label: "Memberships", href: "/memberships" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function SiteHeader() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isRouteActive = (href) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
@@ -42,27 +49,25 @@ export default function SiteHeader() {
         {/* Desktop Navigation */}
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-1">
-            {PLANNED_NAV_ITEMS.map((item) => (
-              <li key={item.label}>
-                {item.implemented ? (
+            {NAV_ITEMS.map((item) => {
+              const active = isRouteActive(item.href);
+              return (
+                <li key={item.href}>
                   <Link
                     href={item.href}
-                    aria-current="page"
-                    className="inline-flex min-h-9 items-center rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "inline-flex min-h-9 items-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      active
+                        ? "bg-accent text-accent-foreground font-semibold"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
                   >
                     {item.label}
                   </Link>
-                ) : (
-                  <span
-                    aria-disabled="true"
-                    title={`${item.label} page scheduled for ${item.phase}`}
-                    className="inline-flex min-h-9 cursor-not-allowed items-center rounded-md px-3 py-2 text-sm font-medium text-muted-foreground opacity-80"
-                  >
-                    {item.label}
-                  </span>
-                )}
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
@@ -70,14 +75,8 @@ export default function SiteHeader() {
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
 
-          <Button
-            type="button"
-            disabled
-            aria-disabled="true"
-            title="Online booking flow scheduled for Phase 5"
-            className="hidden sm:inline-flex"
-          >
-            Book Now
+          <Button asChild className="hidden sm:inline-flex">
+            <Link href="/booking">Book Now</Link>
           </Button>
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -97,46 +96,42 @@ export default function SiteHeader() {
               <SheetHeader className="text-left">
                 <SheetTitle>FitCore Navigation</SheetTitle>
                 <SheetDescription>
-                  Routes marked Phase 4/5 become active in upcoming milestones.
+                  Explore programs, studios, coaches, and memberships.
                 </SheetDescription>
               </SheetHeader>
 
               <nav aria-label="Mobile" className="mt-4">
                 <ul className="space-y-1">
-                  {PLANNED_NAV_ITEMS.map((item) => (
-                    <li key={item.label}>
-                      {item.implemented ? (
+                  {NAV_ITEMS.map((item) => {
+                    const active = isRouteActive(item.href);
+                    return (
+                      <li key={item.href}>
                         <Link
                           href={item.href}
-                          aria-current="page"
+                          aria-current={active ? "page" : undefined}
                           onClick={() => setMobileOpen(false)}
-                          className="flex min-h-10 items-center justify-between rounded-md bg-muted px-3 py-2 text-sm font-semibold text-foreground"
+                          className={cn(
+                            "flex min-h-10 items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            active
+                              ? "bg-accent text-accent-foreground font-semibold"
+                              : "text-foreground hover:bg-muted"
+                          )}
                         >
                           <span>{item.label}</span>
-                          <Badge variant="secondary">Active</Badge>
                         </Link>
-                      ) : (
-                        <div
-                          aria-disabled="true"
-                          className="flex min-h-10 items-center justify-between rounded-md px-3 py-2 text-sm text-muted-foreground"
-                        >
-                          <span>{item.label}</span>
-                          <Badge variant="outline">{item.phase}</Badge>
-                        </div>
-                      )}
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
 
-              <div className="mt-6 space-y-3 border-t border-border pt-4">
+              <div className="mt-6 border-t border-border pt-4">
                 <Button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
+                  asChild
                   className="w-full"
+                  onClick={() => setMobileOpen(false)}
                 >
-                  Book Now (Phase 5)
+                  <Link href="/booking">Book Now</Link>
                 </Button>
               </div>
             </SheetContent>

@@ -21,9 +21,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "FitCore Fitness — Design System Preview (Phase 3)",
+  title: {
+    default: "FitCore Fitness — Train Strong. Live Better.",
+    template: "%s | FitCore Fitness",
+  },
   description:
-    "FitCore Fitness — Train Strong. Live Better. Phase 3 Design System & Light/Dark Theme Foundation.",
+    "FitCore Fitness gyms and yoga studios across Bengaluru. Explore strength, yoga, cardio, and 1-on-1 personal training programs.",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var k="fitcore-theme";var t=localStorage.getItem(k)||"system";if(t!=="light"&&t!=="dark"&&t!=="system"){t="system";}var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.classList.toggle("light",!d);r.dataset.theme=t;var m=document.querySelector('meta[name="color-scheme"]');if(m){m.setAttribute("content",t==="system"?"light dark":(d?"dark":"light"));}}catch(e){}})();`;
