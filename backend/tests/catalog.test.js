@@ -1,6 +1,7 @@
 const request = require("supertest");
 const app = require("../src/app");
-const { disconnectPrisma } = require("../src/config/prisma");
+const { getPrismaClient, disconnectPrisma } = require("../src/config/prisma");
+const { seedDatabase } = require("../prisma/seed");
 const { resetAndSeedTestDatabase } = require("./helpers/testDb");
 const { addDaysToDateString, toISTDateString } = require("../src/utils/datetime");
 
@@ -98,5 +99,15 @@ describe("Catalog & Schedule Endpoints", () => {
     const res = await request(app).get("/api/schedules?programId=not-a-uuid&date=2026-02-30");
     expect(res.statusCode).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  test("seedDatabase re-run is idempotent and preserves existing bookings without collisions", async () => {
+    const prisma = getPrismaClient();
+    const initialBookingsCount = await prisma.booking.count();
+
+    const summary = await seedDatabase(prisma);
+    expect(summary.schedulesCreated).toBe(0);
+    expect(summary.sampleBookingsCreated).toBe(0);
+    expect(summary.bookingsCount).toBe(initialBookingsCount);
   });
 });

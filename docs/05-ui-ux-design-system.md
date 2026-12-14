@@ -68,7 +68,10 @@ All colors, surfaces, borders, radii, spacing, and shadows are defined centrally
   - Activated all 7 public routes (`/`, `/about`, `/programs`, `/locations`, `/trainers`, `/memberships`, `/contact`) plus temporary `/booking` Phase 5 placeholder using reusable API client (`src/lib/api.js`), `useAsyncData` hook (`src/lib/use-async-data.js`), `ProgramCard`, `LocationCard`, `TrainerCard`, and `FaqSection`.
   - Local photography & illustrative trainer portraits stored under `frontend/public/images/` (zero external image URLs; all optimized via `next/image`).
   - Screenshots: [home-light.png](./evidence/phase-4/home-light.png), [home-dark.png](./evidence/phase-4/home-dark.png), [programs.png](./evidence/phase-4/programs.png), [locations.png](./evidence/phase-4/locations.png), [trainers.png](./evidence/phase-4/trainers.png), [memberships.png](./evidence/phase-4/memberships.png), [mobile-home.png](./evidence/phase-4/mobile-home.png).
-- **Accessibility Notes:** Verified `0` console errors, `0` hydration errors, skip link, keyboard focus indicators, `Escape` dismissal on mobile `Sheet`, and semantic HTML landmarks (`header`, `nav`, `main`, `footer`). Full screen-reader testing and automated `axe`/Lighthouse runs remain scoped for Phase 7.
+- **Phase 5 Three-Step Booking Flow & Confirmation (`docs/evidence/phase-5/`):**
+  - Implemented `BookingWizard`, `BookingStepper`, `BookingSummarySidebar`, `StepServiceSelection`, `StepScheduleSelection`, `StepDetailsReview` (`/booking`), and `BookingConfirmationView` (`/booking/confirmation`) using existing semantic design tokens, accessible `<fieldset>`/`<legend>` controls, step heading focus management, `aria-current="step"`, inline validation + focus-to-first-invalid-input, disabled full-slot cards, Light/Dark themes, and `375px` mobile layout.
+  - Screenshots: [step1-service.png](./evidence/phase-5/step1-service.png), [unavailable-slot.png](./evidence/phase-5/unavailable-slot.png), [step2-schedule.png](./evidence/phase-5/step2-schedule.png), [step3-details-review.png](./evidence/phase-5/step3-details-review.png), [dark-mode-booking.png](./evidence/phase-5/dark-mode-booking.png), [mobile-booking.png](./evidence/phase-5/mobile-booking.png), [booking-confirmation.png](./evidence/phase-5/booking-confirmation.png).
+- **Accessibility Notes:** Verified `0` console errors, `0` hydration errors, skip link, keyboard focus indicators, `Escape` dismissal on mobile `Sheet`, step-heading focus transitions, and semantic HTML landmarks (`header`, `nav`, `main`, `footer`). Full screen-reader testing and automated `axe`/Lighthouse runs remain scoped for Phase 7.
 
 ---
 
@@ -78,13 +81,13 @@ All colors, surfaces, borders, radii, spacing, and shadows are defined centrally
 | :--- | :--- | :--- |
 | `/` | **Home** | Hero + "Book a Session" CTA, Featured Programs (4 categories), Studio Highlights, Trainer Preview, Membership Teaser, Final Booking CTA. |
 | `/about` | **About Us** | Brand story, training philosophy (Strength + Mindful Recovery), studio standards, key stats (fictional). |
-| `/programs` | **Fitness Programs** | Filterable program catalog (`All`, `Strength`, `Yoga`, `Cardio`, `Personal Training`) from `GET /api/programs`, with direct "Book This Program" links into `/book?program=...`. |
+| `/programs` | **Fitness Programs** | Filterable program catalog (`All`, `Strength`, `Yoga`, `Cardio`, `Personal Training`) from `GET /api/programs`, with direct "Book Program" links into `/booking?program=...`. |
 | `/locations` | **Gym & Studio Locations** | Studio cards from `GET /api/locations` with address, opening hours, amenities, and "Book at This Studio" CTA. |
 | `/trainers` | **Trainers** | Filterable trainer roster (by studio location) from `GET /api/trainers` showing certifications, experience, and specialty. |
-| `/memberships` | **Membership Plans** | Informational comparison of 3 fictional plans (Essential Studio, All-Access Strength & Yoga, Personal Coaching Pass) + FAQ + "Book Now" CTA (no payment flow). |
-| `/book` | **Online Booking (3-Step Flow)** | Interactive accessible stepper: Step 1 (Service) -> Step 2 (Schedule) -> Step 3 (Personal Details & Review). |
+| `/memberships` | **Membership Plans** | Informational comparison of 3 fictional plans (Basic, Premium, Personal Training) + FAQ + "Book Now" CTA (no payment flow). |
+| `/booking` | **Online Booking (3-Step Flow)** | Interactive accessible stepper: Step 1 (Service) -> Step 2 (Schedule & Trainer in IST) -> Step 3 (Guest Details & Review). |
 | `/contact` | **Contact Us** | Informational studio directory, hours, phone/email channels, and studio FAQ (no contact enquiry API). |
-| `/booking/confirmation` | **Booking Confirmation** | Reads reference/token from transient `sessionStorage`, fetches `GET /api/bookings/:reference` with `X-Confirmation-Token` header (never putting tokens or PII in URLs), displays reference badge, session summary, and email delivery notice (`noindex, nofollow`). |
+| `/booking/confirmation` | **Booking Confirmation** | Reads reference/token from transient `sessionStorage`, fetches `GET /api/bookings/:reference` with `X-Confirmation-Token` header (never putting tokens or PII in URLs), displays reference badge, session summary, and `emailStatus` notice (`noindex, nofollow`). |
 
 ---
 

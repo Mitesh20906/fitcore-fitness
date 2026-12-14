@@ -2,11 +2,12 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5002/api";
 
 export class ApiError extends Error {
-  constructor(message, statusCode = 0, code = "API_ERROR") {
+  constructor(message, statusCode = 0, code = "API_ERROR", details = []) {
     super(message);
     this.name = "ApiError";
     this.statusCode = statusCode;
     this.code = code;
+    this.details = Array.isArray(details) ? details : [];
   }
 }
 
@@ -22,7 +23,14 @@ function buildQuery(params = {}) {
 }
 
 async function requestJson(path, options = {}) {
-  const { signal, timeoutMs = 8000 } = options;
+  const {
+    method = "GET",
+    body,
+    headers = {},
+    signal,
+    timeoutMs = 10000,
+  } = options;
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -37,22 +45,33 @@ async function requestJson(path, options = {}) {
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
+    const requestHeaders = {
+      Accept: "application/json",
+      ...headers,
+    };
+
+    const fetchOptions = {
+      method,
       cache: "no-store",
       signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-      },
-    });
+      headers: requestHeaders,
+    };
 
+    if (body !== undefined) {
+      requestHeaders["Content-Type"] = "application/json";
+      fetchOptions.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, fetchOptions);
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {
       const message =
         data?.error?.message ||
-        "We could not load this information right now. Please try again.";
+        "We could not complete your request right now. Please try again.";
       const code = data?.error?.code || "REQUEST_FAILED";
-      throw new ApiError(message, response.status, code);
+      const details = data?.error?.details || [];
+      throw new ApiError(message, response.status, code, details);
     }
 
     return data;
@@ -101,4 +120,39 @@ export async function fetchTrainers(filters = {}, options = {}) {
   });
   const data = await requestJson(`/trainers${qs}`, options);
   return Array.isArray(data?.trainers) ? data.trainers : [];
+}
+
+export async function fetchSchedules(filters = {}, options = {}) {
+  const qs = buildQuery({
+    programId: filters.programId,
+    locationId: filters.locationId,
+    trainerId: filters.trainerId,
+    sessionType: filters.sessionType,
+    date: filters.date,
+  });
+  const data = await requestJson(`/schedules${qs}`, options);
+  return Array.isArray(data?.schedules) ? data.schedules : [];
+}
+
+export async function createBooking(payload, options = {}) {
+  return requestJson("/bookings", {
+    method: "POST",
+    body: payload,
+    signal: options.signal,
+    timeoutMs: options.timeoutMs ?? 12000,
+  });
+}
+
+export async function fetchBookingConfirmation(
+  reference,
+  confirmationToken,
+  options = {}
+) {
+  return requestJson(`/bookings/${encodeURIComponent(reference)}`, {
+    method: "GET",
+    headers: {
+      "X-Confirmation-Token": confirmationToken,
+    },
+    signal: options.signal,
+  });
 }

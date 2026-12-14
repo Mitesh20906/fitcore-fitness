@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import Container from "@/components/shared/container";
 import SectionHeading from "@/components/shared/section-heading";
 import LoadingState from "@/components/shared/loading-state";
-import BookingPlaceholder from "@/components/booking/booking-placeholder";
+import BookingWizard from "@/components/booking/booking-wizard";
 
 export const metadata = {
-  title: "Online Booking",
+  title: "Book a Session",
   description:
-    "FitCore Fitness online session booking placeholder. The 3-step booking flow launches in Phase 5.",
+    "Reserve your FitCore Fitness workout or personal training session in three guided steps with live studio availability in IST.",
 };
 
 export default function BookingPage() {
@@ -19,11 +19,13 @@ export default function BookingPage() {
           as="h1"
           eyebrow="Online Booking"
           title="Reserve Your FitCore Session"
-          description="Selections from Programs, Locations, and Trainers carry through cleanly for the upcoming 3-step booking flow."
+          description="Select your program, studio, live time slot in Asia/Kolkata (IST), and guest details to receive an instant booking reference."
         />
 
-        <Suspense fallback={<LoadingState cards={1} label="Loading booking preview" />}>
-          <BookingPlaceholder />
+        <Suspense
+          fallback={<LoadingState cards={4} label="Loading booking wizard" />}
+        >
+          <BookingWizard />
         </Suspense>
       </Container>
     </div>

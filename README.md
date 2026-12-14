@@ -26,7 +26,7 @@ Fitness Task-2/
 
 ---
 
-## Public Website Routes (Phase 4)
+## Public Website & Booking Routes (Phases 4–5)
 
 | Route | Purpose | Data Source |
 | :--- | :--- | :--- |
@@ -37,7 +37,8 @@ Fitness Task-2/
 | `/trainers` | Coach directory with location-based filtering | `GET /api/trainers`, `GET /api/locations` |
 | `/memberships` | Informational comparison of Basic, Premium, and Personal Training plans (enquiry-based pricing) | Static editorial |
 | `/contact` | Informational studio contact directory, operating hours, enquiry guidance, and FAQs | `GET /api/locations` |
-| `/booking` | Temporary Phase 5 placeholder preserving non-sensitive program/location/trainer selections | Query params + catalog lookup |
+| `/booking` | Three-step online booking wizard (Service -> IST Schedule/Trainer -> Guest Details & Review) with query preselection | `GET /api/programs`, `/locations`, `/trainers`, `/schedules`; `POST /api/bookings` |
+| `/booking/confirmation` | Private session-scoped booking confirmation view (`noindex`, `X-Confirmation-Token` header lookup, honest `PENDING` email notice) | `GET /api/bookings/:reference` |
 
 ---
 

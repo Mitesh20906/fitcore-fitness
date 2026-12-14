@@ -312,10 +312,22 @@ const DAILY_SLOT_TEMPLATES = [
 ];
 
 async function ensureFullSampleSlot(prisma, schedule, sampleBookings) {
-  const existingCount = await prisma.booking.count({
+  const existingForSchedule = await prisma.booking.count({
     where: { scheduleId: schedule.id },
   });
-  if (existingCount > 0) {
+  if (existingForSchedule > 0) {
+    return 0;
+  }
+
+  const existingRefs = await prisma.booking.count({
+    where: {
+      OR: [
+        { bookingReference: { in: sampleBookings.map((b) => b.bookingReference) } },
+        { idempotencyKey: { in: sampleBookings.map((b) => b.idempotencyKey) } },
+      ],
+    },
+  });
+  if (existingRefs > 0) {
     return 0;
   }
 
@@ -472,41 +484,74 @@ async function seedDatabase(prisma, options = {}) {
       trainerId: true,
       startsAt: true,
       capacity: true,
+      bookedCount: true,
     },
   });
   const scheduleByKey = new Map(
     allSchedules.map((s) => [`${s.trainerId}:${s.startsAt.toISOString()}`, s])
   );
-  const fullGroupSchedule = fullGroupKey ? scheduleByKey.get(fullGroupKey) : null;
+  let fullGroupSchedule = fullGroupKey ? scheduleByKey.get(fullGroupKey) : null;
   const fullOneOnOneSchedule = fullOneOnOneKey
     ? scheduleByKey.get(fullOneOnOneKey)
     : null;
 
+  const now = new Date();
+  const futureFullSchedules = await prisma.sessionSchedule.findMany({
+    where: {
+      status: "AVAILABLE",
+      startsAt: { gt: now },
+      bookedCount: { gt: 0 },
+    },
+    select: {
+      id: true,
+      sessionType: true,
+      capacity: true,
+      bookedCount: true,
+    },
+  });
+
+  const hasFutureFullGroup = futureFullSchedules.some(
+    (s) => s.sessionType === "GROUP_CLASS" && s.bookedCount >= s.capacity
+  );
+  const hasFutureFullOneOnOne = futureFullSchedules.some(
+    (s) => s.sessionType === "ONE_ON_ONE" && s.bookedCount >= s.capacity
+  );
+
+  const day2Compact = addDaysToDateString(baseDateStr, 2).replace(/-/g, "");
   let sampleBookingsCreated = 0;
-  if (fullGroupSchedule && fullGroupSchedule.capacity === 2) {
-    sampleBookingsCreated += await ensureFullSampleSlot(prisma, fullGroupSchedule, [
-      {
-        bookingReference: "FC-SEED-GRP001",
-        idempotencyKey: "00000000-0000-4000-8000-000000000101",
-        customerName: "Sample Member One",
-        customerEmail: "seed.member1@fitcore.example",
-        customerPhone: "+91 9800000001",
-      },
-      {
-        bookingReference: "FC-SEED-GRP002",
-        idempotencyKey: "00000000-0000-4000-8000-000000000102",
-        customerName: "Sample Member Two",
-        customerEmail: "seed.member2@fitcore.example",
-        customerPhone: "+91 9800000002",
-      },
-    ]);
+
+  if (!hasFutureFullGroup && fullGroupSchedule) {
+    if (fullGroupSchedule.capacity > 2 && fullGroupSchedule.bookedCount === 0) {
+      fullGroupSchedule = await prisma.sessionSchedule.update({
+        where: { id: fullGroupSchedule.id },
+        data: { capacity: 2 },
+      });
+    }
+    if (fullGroupSchedule.capacity === 2) {
+      sampleBookingsCreated += await ensureFullSampleSlot(prisma, fullGroupSchedule, [
+        {
+          bookingReference: `FC-SEED-${day2Compact}-G1`,
+          idempotencyKey: `00000000-0000-4000-8000-${day2Compact}0101`,
+          customerName: "Sample Member One",
+          customerEmail: "seed.member1@fitcore.example",
+          customerPhone: "+91 9800000001",
+        },
+        {
+          bookingReference: `FC-SEED-${day2Compact}-G2`,
+          idempotencyKey: `00000000-0000-4000-8000-${day2Compact}0102`,
+          customerName: "Sample Member Two",
+          customerEmail: "seed.member2@fitcore.example",
+          customerPhone: "+91 9800000002",
+        },
+      ]);
+    }
   }
 
-  if (fullOneOnOneSchedule && fullOneOnOneSchedule.capacity === 1) {
+  if (!hasFutureFullOneOnOne && fullOneOnOneSchedule && fullOneOnOneSchedule.capacity === 1) {
     sampleBookingsCreated += await ensureFullSampleSlot(prisma, fullOneOnOneSchedule, [
       {
-        bookingReference: "FC-SEED-1ON101",
-        idempotencyKey: "00000000-0000-4000-8000-000000000201",
+        bookingReference: `FC-SEED-${day2Compact}-O1`,
+        idempotencyKey: `00000000-0000-4000-8000-${day2Compact}0201`,
         customerName: "Sample Member Three",
         customerEmail: "seed.member3@fitcore.example",
         customerPhone: "+91 9800000003",

@@ -104,33 +104,36 @@
 
 ---
 
-## 4. Three-Step Booking Workflow Diagram
+## 4. Three-Step Booking Workflow Diagram (`Phase 5 Implemented`)
+
+> **Canonical Frontend Route:** `/booking` (wizard) and `/booking/confirmation` (`robots: { index: false, follow: false }`).
 
 ```mermaid
 flowchart TD
-    Start["User visits /book"] --> Step1["Step 1: Select Program, Location & Session Type"]
-    Step1 -->|"Validate Step 1"| Step2["Step 2: Fetch & Select Date, Time Slot & Trainer"]
-    Step2 -->|"Slot spotsRemaining == 0"| DisabledSlot["Show 'Fully Booked' badge; block selection"]
+    Start["User visits /booking (or CTA link with ?program / ?location / ?trainer)"] --> Step1["Step 1: Select Program, Studio Location & Supported Format"]
+    Step1 -->|"Validate Step 1"| Step2["Step 2: Fetch Trainers & IST Schedules (AbortController + seq guard)"]
+    Step2 -->|"Slot spotsRemaining == 0"| DisabledSlot["Show 'Fully Booked' badge; disable selection"]
     DisabledSlot --> Step2
-    Step2 -->|"No slots for date"| EmptySlots["Show Empty State + suggest alternate dates"]
+    Step2 -->|"No slots for date"| EmptySlots["Show Empty State + alternate date/trainer reset"]
     EmptySlots --> Step2
-    Step2 -->|"Valid available slot chosen"| Step3["Step 3: Enter Name, Email, Phone & Review Summary"]
+    Step2 -->|"Valid future slot chosen"| Step3["Step 3: Guest Name, Email, Phone + Review Summary"]
     Step3 -->|"Edit Step 1 or 2"| Step1
     Step3 -->|"Click Confirm Booking"| ClientVal{"Client Validation Passes?"}
-    ClientVal -->|"No"| Step3Errors["Show accessible inline errors"]
+    ClientVal -->|"No"| Step3Errors["Show inline errors + focus first invalid input"]
     Step3Errors --> Step3
-    ClientVal -->|"Yes"| PostBooking["POST /api/bookings with idempotencyKey"]
+    ClientVal -->|"Yes"| PostBooking["POST /api/bookings (fingerprint-scoped UUID v4 idempotencyKey)"]
+    PostBooking -->|"Network/5xx Error"| RetryUI["Preserve inputs & idempotencyKey; allow safe retry"]
+    RetryUI --> PostBooking
     PostBooking --> ServerCheck{"Zod + DB Transaction Checks"}
-    ServerCheck -->|"Duplicate idempotencyKey"| ReturnExisting["Return existing booking (no duplicate)"]
-    ServerCheck -->|"Slot full or duplicate email"| ConflictUI["Show 409 conflict banner & refresh slots"]
+    ServerCheck -->|"Slot full or duplicate email (409)"| ConflictUI["Show 409 conflict banner + 'Choose Another Time Slot'"]
     ConflictUI --> Step2
-    ServerCheck -->|"Success: Row committed & ref generated"| EmailTrigger["Trigger Nodemailer Confirmation Email"]
-    EmailTrigger -->|"SMTP OK"| UpdateSent["Update email_status = SENT"]
-    EmailTrigger -->|"SMTP Error"| UpdateFailed["Log error safely; update email_status = FAILED"]
-    ReturnExisting --> RedirectConf["Store token in sessionStorage; redirect to /booking/confirmation"]
-    UpdateSent --> RedirectConf
-    UpdateFailed --> RedirectConf
+    ServerCheck -->|"Success: Row committed & ref generated (emailStatus=PENDING)"| RedirectConf["Save { bookingReference, confirmationToken } in sessionStorage; push /booking/confirmation"]
 ```
+
+### Phase 5 Frontend Implementation Notes
+- **Preselection & Downstream Resets:** `BookingWizard` (`frontend/src/components/booking/booking-wizard.jsx`) validates incoming `?program`, `?location`, and `?trainer` query parameters against active catalog records, restricts session formats to those supported by the chosen program, and clears stale slot/trainer selections whenever earlier choices change.
+- **Stale Response & Race Prevention:** `StepScheduleSelection` guards `fetchTrainers` and `fetchSchedules` with both `AbortController` and monotonic request sequence IDs (`latestTrainerReqRef`, `latestScheduleReqRef`), and filters dates cleanly in `Asia/Kolkata` (`IST`).
+- **Idempotency & Privacy:** `attemptRef` binds a UUID v4 `idempotencyKey` to `buildBookingFingerprint(scheduleId, normalizedCustomer)` so identical retries after temporary connectivity loss reuse the same key while payload edits allocate a fresh key. `/booking/confirmation` reads `{ bookingReference, confirmationToken }` from `sessionStorage` (without exposing tokens or PII in URLs or persistent `localStorage`) and renders `emailStatus: "PENDING"` honestly until Phase 6 email delivery is activated.
 
 ---
 
