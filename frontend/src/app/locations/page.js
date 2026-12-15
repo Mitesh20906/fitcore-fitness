@@ -1,12 +1,16 @@
 import Container from "@/components/shared/container";
 import SectionHeading from "@/components/shared/section-heading";
 import LocationsCatalog from "@/components/locations/locations-catalog";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Studio Locations",
   description:
     "View FitCore Fitness sample studio locations across Bengaluru including addresses, amenities, operating hours, and coaching teams.",
-};
+  path: "/locations",
+  image: "/images/locations/downtown-flagship.jpg",
+  imageAlt: "FitCore Downtown Flagship studio facility in Bengaluru",
+});
 
 export default function LocationsPage() {
   return (

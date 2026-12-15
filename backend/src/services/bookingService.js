@@ -12,8 +12,8 @@ const {
   verifyConfirmationToken,
 } = require("../utils/confirmationToken");
 const {
-  prepareBookingConfirmationEmail,
-} = require("./emailPreparationService");
+  sendBookingConfirmationEmail,
+} = require("./emailService");
 
 const BOOKING_PUBLIC_INCLUDE = {
   schedule: {
@@ -312,7 +312,20 @@ async function createBooking(input, options = {}) {
   }
 
   const bookingSummary = formatBookingSummary(createdBooking.created);
-  await prepareBookingConfirmationEmail(bookingSummary);
+
+  try {
+    const emailResult = await sendBookingConfirmationEmail(bookingSummary, {
+      recipientEmail: createdBooking.created.customerEmail,
+      transportFactory: options.emailTransportFactory,
+      configOverride: options.emailConfig,
+      prismaClient: prisma,
+    });
+    if (emailResult && emailResult.emailStatus) {
+      bookingSummary.emailStatus = emailResult.emailStatus;
+    }
+  } catch (emailErr) {
+    console.warn("Post-commit email dispatch error:", emailErr?.code || "EMAIL_DISPATCH_ERROR");
+  }
 
   return {
     statusCode: 201,

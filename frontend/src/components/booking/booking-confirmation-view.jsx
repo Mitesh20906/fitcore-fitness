@@ -37,35 +37,36 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 
-function getEmailStatusDisplay(emailStatus) {
+function getEmailStatusDisplay(emailStatus, maskedEmail, bookingReference) {
+  const emailLabel = maskedEmail || "your email address";
   switch (emailStatus) {
     case "SENT":
       return {
         badgeVariant: "success",
         label: "Sent",
         noticeTitle: "Confirmation Email Sent",
-        noticeDescription:
-          "A booking confirmation email has been dispatched to your email address.",
+        noticeDescription: `Confirmation email has been sent to ${emailLabel}.`,
       };
     case "FAILED":
       return {
         badgeVariant: "warning",
         label: "Delivery Failed",
-        noticeTitle: "Email Delivery Pending Retry",
-        noticeDescription:
-          "Your booking is confirmed, though email delivery failed. Please save your booking reference above.",
+        noticeTitle: "Booking Confirmed — Email Delivery Failed",
+        noticeDescription: `Your booking is confirmed, but the confirmation email could not be sent right now. Please save your booking reference (${bookingReference}) above.`,
       };
     case "PENDING":
     default:
       return {
         badgeVariant: "warning",
         label: "Pending",
-        noticeTitle: "Confirmation Email Status: Pending",
-        noticeDescription:
-          "Your session reservation is saved and confirmed. Automated email delivery is queued as pending and will be enabled in Phase 6 — please note your booking reference above.",
+        noticeTitle: "Confirmation Email Processing",
+        noticeDescription: `Confirmation email is being processed for ${emailLabel}. Please save your booking reference above.`,
       };
   }
 }
+
+const MAX_PENDING_STATUS_REFRESHES = 2;
+const PENDING_REFRESH_DELAY_MS = 3000;
 
 export default function BookingConfirmationView() {
   const router = useRouter();
@@ -76,6 +77,7 @@ export default function BookingConfirmationView() {
     booking: null,
   });
   const [reloadCount, setReloadCount] = useState(0);
+  const [statusPollCount, setStatusPollCount] = useState(0);
 
   const retryLoad = useCallback(() => {
     setState((prev) => ({
@@ -165,6 +167,49 @@ export default function BookingConfirmationView() {
 
     return () => controller.abort();
   }, [reloadCount]);
+
+  // Bounded refresh when booking loads in PENDING emailStatus (max 2 quiet re-checks)
+  useEffect(() => {
+    if (
+      state.status !== "ready" ||
+      state.booking?.emailStatus !== "PENDING" ||
+      statusPollCount >= MAX_PENDING_STATUS_REFRESHES
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      const access = readConfirmationAccess();
+      if (!access?.bookingReference || !access?.confirmationToken) {
+        return;
+      }
+
+      fetchBookingConfirmation(
+        access.bookingReference,
+        access.confirmationToken,
+        { signal: controller.signal },
+      )
+        .then((result) => {
+          if (controller.signal.aborted || !result?.booking) return;
+          setState((prev) => ({
+            ...prev,
+            booking: result.booking,
+          }));
+          setStatusPollCount((c) => c + 1);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setStatusPollCount((c) => c + 1);
+          }
+        });
+    }, PENDING_REFRESH_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [state.status, state.booking?.emailStatus, statusPollCount]);
 
   function handleBookAnother() {
     clearConfirmationAccess();
@@ -262,7 +307,11 @@ export default function BookingConfirmationView() {
   }
 
   const booking = state.booking;
-  const emailInfo = getEmailStatusDisplay(booking.emailStatus);
+  const emailInfo = getEmailStatusDisplay(
+    booking.emailStatus,
+    booking.maskedEmail,
+    booking.bookingReference,
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

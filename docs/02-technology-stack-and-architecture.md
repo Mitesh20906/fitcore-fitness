@@ -30,7 +30,7 @@ The stack is intentionally simple, stable, beginner-friendly, and aligned with t
 - **Git:** `2.56.1.windows.1`
 - **PostgreSQL:** `PostgreSQL 17.12` running on port `5432`
 - **Frontend Packages (`frontend/package.json`):** `next@16.5.1`, `react@19.3.1`, `react-dom@19.3.1`, `tailwindcss@4.3.3`, `lucide-react@1.89.0`, `shadcn@4.24.1`, `radix-ui@1.8.4`, `eslint@^10`, `eslint-config-next@16.5.1`
-- **Backend Packages (`backend/package.json`):** `express@^5.3.0`, `prisma@^6.19.3`, `@prisma/client@^6.19.3`, `zod@^4.6.7`, `dotenv@^17.4.2`, `cors@^2.8.6`, `helmet@^8.3.1`, `express-rate-limit@^8.7.5`, `jest@^30.5.2`, `supertest@^7.3.2` (Nodemailer deferred to Phase 6)
+- **Backend Packages (`backend/package.json`):** `express@^5.3.0`, `prisma@^6.19.3`, `@prisma/client@^6.19.3`, `nodemailer@^10.6.7`, `zod@^4.6.7`, `dotenv@^17.4.2`, `cors@^2.8.6`, `helmet@^8.3.1`, `express-rate-limit@^8.7.5`, `jest@^30.5.2`, `supertest@^7.3.2`
 
 ---
 
@@ -134,7 +134,7 @@ flowchart LR
 ### Frontend (`frontend/.env.example`)
 
 - `NEXT_PUBLIC_API_URL` — Base URL of the Express API (dev: `http://localhost:5002/api`, isolated test: `http://localhost:5003/api`)
-- `NEXT_PUBLIC_SITE_URL` — Canonical public website URL for metadata, Open Graph, `sitemap.xml`, and `robots.txt` (dev: `http://localhost:3002`)
+- `NEXT_PUBLIC_SITE_URL` — Canonical public website URL for metadata, Open Graph, `sitemap.xml`, and `robots.txt` (dev: `http://localhost:3002`; Phase 8 production must configure the deployed HTTPS domain and never omit it or point it to `localhost`, as `seo.js` omits canonical URLs in unconfigured production builds rather than emitting `localhost`)
 
 ### Backend (`backend/.env.example` & `backend/.env.test.example`)
 

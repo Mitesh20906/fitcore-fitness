@@ -10,12 +10,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { FAQS, MEMBERSHIP_PLANS, WHY_CHOOSE_FITCORE } from "@/lib/constants";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "FitCore Fitness — Train Strong. Live Better.",
+export const metadata = buildPageMetadata({
+  absoluteTitle: "FitCore Fitness — Train Strong. Live Better.",
   description:
     "Modern strength gyms and yoga studios in Bengaluru. Explore programs, coaches, studio locations, and membership options at FitCore Fitness.",
-};
+  path: "/",
+  image: "/images/hero-fitness.jpg",
+  imageAlt: "FitCore Fitness strength training and yoga studio interior",
+});
 
 const WHY_ICONS = [Dumbbell, HeartHandshake, MapPin, CalendarCheck2];
 

@@ -14,12 +14,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MEMBERSHIP_PLANS } from "@/lib/constants";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Membership Plans",
   description:
     "Compare FitCore Fitness Basic, Premium, and Personal Training membership plans with enquiry-based studio pricing.",
-};
+  path: "/memberships",
+  image: "/images/locations/midtown-athletic.jpg",
+  imageAlt: "FitCore Midtown Athletic Club training floor",
+});
 
 export default function MembershipsPage() {
   return (

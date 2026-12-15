@@ -139,7 +139,7 @@ export async function createBooking(payload, options = {}) {
     method: "POST",
     body: payload,
     signal: options.signal,
-    timeoutMs: options.timeoutMs ?? 12000,
+    timeoutMs: options.timeoutMs ?? 25000,
   });
 }
 

@@ -1,12 +1,16 @@
 import Container from "@/components/shared/container";
 import SectionHeading from "@/components/shared/section-heading";
 import ProgramsCatalog from "@/components/programs/programs-catalog";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Fitness Programs",
   description:
     "Explore Strength Training, Vinyasa Yoga, HIIT Metabolic Cardio, and 1-on-1 Personal Coaching programs at FitCore Fitness.",
-};
+  path: "/programs",
+  image: "/images/programs/strength.jpg",
+  imageAlt: "Barbell strength training program at FitCore Fitness",
+});
 
 export default function ProgramsPage() {
   return (

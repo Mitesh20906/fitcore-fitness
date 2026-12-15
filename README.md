@@ -61,8 +61,12 @@ All images under `frontend/public/images/` are stored locally with zero external
 | `GET` | `/api/locations` | List active FitCore studio locations with active trainer counts |
 | `GET` | `/api/trainers` | List active trainers (`locationId`, `programId` filters) |
 | `GET` | `/api/schedules` | List upcoming schedules in `Asia/Kolkata` with `spotsRemaining` & availability |
-| `POST` | `/api/bookings` | Zod-validated, transaction-safe, idempotent booking creation (`emailStatus: PENDING`) |
+| `POST` | `/api/bookings` | Zod-validated, transaction-safe, idempotent booking creation + post-commit Nodemailer confirmation email trigger |
 | `GET` | `/api/bookings/:reference` | Private confirmation lookup requiring signed `X-Confirmation-Token` header |
+
+### SEO & Discovery Routes (Phase 6)
+- `/sitemap.xml` ([sitemap.js](file:///c:/Users/User/Desktop/Internship%20Project/Fitness%20Task-2/frontend/src/app/sitemap.js)): Generated statically for the 8 public routes (`/`, `/programs`, `/locations`, `/trainers`, `/booking`, `/memberships`, `/about`, `/contact`).
+- `/robots.txt` ([robots.js](file:///c:/Users/User/Desktop/Internship%20Project/Fitness%20Task-2/frontend/src/app/robots.js)): Allows public pages, disallows `/booking/confirmation` and `/api/`, and references `${NEXT_PUBLIC_SITE_URL}/sitemap.xml`.
 
 ---
 
@@ -81,6 +85,8 @@ npm.cmd install
 copy .env.example .env
 copy .env.test.example .env.test
 # Configure DATABASE_URL, SHADOW_DATABASE_URL, and BOOKING_TOKEN_SECRET in .env and .env.test
+# Optional live SMTP (leave empty to keep emailStatus PENDING safely without real delivery):
+# SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, EMAIL_FROM
 
 npx.cmd prisma generate
 npx.cmd prisma migrate dev
@@ -95,6 +101,7 @@ npm.cmd run dev
 cd frontend
 npm.cmd install
 copy .env.example .env.local
+# Configure NEXT_PUBLIC_API_URL and NEXT_PUBLIC_SITE_URL (Phase 8 production must use exact HTTPS origin, never localhost)
 npm.cmd run lint
 npm.cmd run build
 npm.cmd run dev

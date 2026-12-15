@@ -6,12 +6,16 @@ import SectionHeading from "@/components/shared/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "About Us",
   description:
     "Learn about FitCore Fitness mission, training philosophy, gym and yoga facilities, and core studio values.",
-};
+  path: "/about",
+  image: "/images/programs/yoga.jpg",
+  imageAlt: "Mindful mobility and strength spaces inside FitCore Fitness",
+});
 
 const BRAND_VALUES = [
   {

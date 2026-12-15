@@ -137,23 +137,25 @@ flowchart TD
 
 ---
 
-## 5. Confirmation Email Workflow & Failure Resilience
+## 5. Confirmation Email Workflow & Failure Resilience (`Phase 6 Implemented`)
 
 A core project requirement is: **handle email delivery failures without creating duplicate bookings**.
 
 ### Execution Sequence
 
-1. **Step A — Commit First:** `POST /api/bookings` runs the Prisma transaction **only** for database validation, atomic `booked_count` increment, and `bookings` insert (`email_status = 'PENDING'`).
-2. **Step B — Send Email Post-Commit:** Once the PostgreSQL transaction succeeds, the booking service calls `emailService.sendBookingConfirmation(bookingDetails)`.
-3. **Step C — Record Outcome Safely:**
-   - **If SMTP succeeds:** Update `bookings.email_status = 'SENT'` and `email_sent_at = NOW()`.
-   - **If SMTP fails or times out:** Catch the error inside `emailService` (never throw an unhandled 500 after the booking is committed), log a sanitized error message, and update `bookings.email_status = 'FAILED'` with a short `email_error` reason.
-4. **Step D — User Feedback on `/booking/confirmation`:**
-   - Booking status is always shown as **Confirmed** with the unique `bookingReference` (since the slot is reserved in PostgreSQL).
-   - If `emailStatus === 'SENT'`, display: *"A confirmation email has been sent to your email address."*
-   - If `emailStatus === 'FAILED'`, display a clear non-alarming notice: *"Your booking is confirmed! However, we could not send the confirmation email right now. Please save your booking reference above or contact your studio."*
-
-Because the HTTP response returns `201 Created` with the committed booking even when SMTP fails, the user is never prompted to resubmit the form and no duplicate booking is created.
+1. **Step A — Commit First:** `POST /api/bookings` runs the Prisma `$transaction` **only** for validation, atomic `booked_count` increment, and `bookings` insert (`email_status = 'PENDING'`).
+2. **Step B — Post-Commit Nodemailer Trigger (`backend/src/services/emailService.js`):**
+   - Executed strictly after `$transaction` succeeds and skipped on `idempotentReplay: true` requests.
+   - An in-flight `Map` lock keyed by `bookingReference` plus a pre-send `emailStatus === "SENT"` check prevent concurrent duplicate emails.
+   - If `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, and `EMAIL_FROM` are not configured, `emailService` never falsely marks a booking as `SENT`; it leaves `emailStatus = "PENDING"`.
+3. **Step C — HTML/Text Template (`backend/src/services/emailTemplateService.js`) & Bounded Timeouts:**
+   - Escapes all interpolated user/studio fields via `escapeHtml()`, renders responsive FitCore inline-CSS HTML plus a plain-text fallback (`text`), and omits confirmation tokens and phone numbers.
+   - Applies bounded SMTP timeouts (`connectionTimeout: 10000`, `greetingTimeout: 10000`, `socketTimeout: 15000`).
+4. **Step D — Outcome Persistence & Frontend Confirmation Display:**
+   - **SMTP accepted (`250 OK`):** Updates `email_status = 'SENT'`, `email_sent_at = NOW()`, `email_error = NULL`. `/booking/confirmation` shows **Email: Sent** (`"Confirmation email has been sent to <maskedEmail>."`).
+   - **SMTP error or timeout:** Logs a scrubbed warning, sets `email_status = 'FAILED'` with sanitized `email_error` (no passwords/raw emails), and returns `HTTP 201 Created` (`status: "CONFIRMED"`). `/booking/confirmation` shows **Booking Confirmed — Email Delivery Failed** without failing the booking.
+   - **Unconfigured / still `PENDING`:** `/booking/confirmation` runs a bounded status check (max 2 refreshes spaced 3 seconds apart) without excessive polling.
+   - *Tradeoff / Limitation:* To keep architecture simple without Redis/BullMQ queues, email dispatch runs inline post-commit; automated background retries for `FAILED` bookings are deferred unless a worker queue is approved in future phases.
 
 ---
 

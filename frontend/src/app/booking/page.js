@@ -3,12 +3,16 @@ import Container from "@/components/shared/container";
 import SectionHeading from "@/components/shared/section-heading";
 import LoadingState from "@/components/shared/loading-state";
 import BookingWizard from "@/components/booking/booking-wizard";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Book a Session",
   description:
     "Reserve your FitCore Fitness workout or personal training session in three guided steps with live studio availability in IST.",
-};
+  path: "/booking",
+  image: "/images/programs/cardio.jpg",
+  imageAlt: "Book an upcoming group class or personal session at FitCore Fitness",
+});
 
 export default function BookingPage() {
   return (

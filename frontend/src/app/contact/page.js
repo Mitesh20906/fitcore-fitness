@@ -8,12 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { BRAND, FAQS } from "@/lib/constants";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Contact Us",
   description:
     "Studio phone numbers, email addresses, opening hours, enquiry guidance, and FAQs for FitCore Fitness.",
-};
+  path: "/contact",
+  image: "/images/locations/westside-yoga.jpg",
+  imageAlt: "FitCore Westside Yoga and Mobility studio space",
+});
 
 export default function ContactPage() {
   return (
