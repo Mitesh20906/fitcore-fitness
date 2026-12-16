@@ -145,3 +145,20 @@ All Lighthouse benchmarks ran against the local production Next.js server (`next
 - [ ] Run `npx prisma migrate deploy` and idempotent `npx prisma db seed` against production database (Phase 8).
 - [ ] Configure production `CORS_ORIGIN`, `BOOKING_TOKEN_SECRET`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SITE_URL`, and real SMTP credentials (`SMTP_*`, `EMAIL_FROM`) in hosting dashboards (Phase 8).
 - [ ] Verify live production URLs (`/`, `/booking`, `/sitemap.xml`, `/robots.txt`, and live email delivery) in Phase 8.
+
+---
+
+## 10. Final UI/UX Refinement Verification (`2026-12-16`)
+
+- **Navigation Simplification & Footer Discoverability:** Simplified top desktop header (`SiteHeader`) to `Home | Programs | Memberships | About Us | Theme Icon | Book Now` with subtle orange bottom underline active highlights (`after:bg-primary`), compacted `ThemeSwitcher` to `36x36` icon trigger, and kept `Locations`, `Trainers`, and `Contact Us` organized in `SiteFooter`, mobile navigation drawer, hero highlights (`3 Studios`, `4 Programs`, `6 Trainers`), and `/about` (`Meet Our Trainers`).
+- **Next.js Development Indicator Removal (`frontend/next.config.mjs`):** Added `devIndicators: false`; verified in Next.js dev mode (`<nextjs-portal>` `isVisible(): false`, `boundingBox(): null`) and production mode (`portalCount: 0`, `portalVisible: false`).
+- **Image Quota & Uniform Trainer Avatar Cards:** Checked image-generation quota once on `programs/yoga.jpg`, which returned `HTTP 429` (`3h51m11s` reset). Preserved all existing studio/program photos and `trainers/*.jpg` assets intact, and switched `TrainerCard` to a uniform circular monogram avatar header with explicit `"Illustrative coach"` disclosure across all 6 trainers.
+- **Copy & Card Refinements:** Polished `HomePage`, `ProgramsPage`, `MembershipsPage` (single primary CTA per card + subtle Premium highlight), `AboutPage`, `LocationsPage`, `TrainersPage`, `ContactPage`, and removed leftover `"Phase 5"` wording in FAQ/booking review text.
+- **Focused Post-Refinement Verification:**
+  - `backend` Jest (`npm.cmd test`): **`4/4` suites, `26/26` tests passing**.
+  - `frontend` ESLint + `next build`: **`0` errors, `14/14` static pages compiled cleanly**.
+  - Standalone `axe-core` (all `9` routes × Light & Dark): **`18` scans = `0` violations**.
+  - Focused Mobile Lighthouse (`/`): **`Perf 79`, `A11y 100`, `BP 100`, `SEO 100`, `LCP 1.8 s`, `CLS 0`, `TBT 920 ms`** (CPU-throttled synthetic lab run; zero layout shift or asset regression).
+  - Full Browser Route + Dark/Light + Mobile `375x812` + E2E Booking Verification: Verified all `9` routes HTTP `200`, `0` console/network errors, `0` mobile overflow, dark mode persistence across reload, and full Group Class E2E booking **`FC-20261216-2PN88W`** (`Ananya Verma`).
+- **Refinement Screenshot Evidence (`docs/evidence/phase-7-refinement/`):**
+  - [home-light.png](./evidence/phase-7-refinement/home-light.png), [home-dark.png](./evidence/phase-7-refinement/home-dark.png), [programs.png](./evidence/phase-7-refinement/programs.png), [trainers.png](./evidence/phase-7-refinement/trainers.png), [memberships.png](./evidence/phase-7-refinement/memberships.png), [mobile-home.png](./evidence/phase-7-refinement/mobile-home.png), [booking.png](./evidence/phase-7-refinement/booking.png).

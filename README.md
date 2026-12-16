@@ -49,9 +49,9 @@ All images under `frontend/public/images/` are stored locally with zero external
   - Hero & Programs: `hero-fitness.jpg` (`1280x720`, `166 KB`), `programs/strength.jpg`, `programs/yoga.jpg`, `programs/cardio.jpg`, `programs/personal-training.jpg` (all `1152x864` unique studio photographs)
   - Locations: `locations/downtown-flagship.jpg` (`1200x675`), `locations/midtown-athletic.jpg` (`1152x864`), `locations/westside-yoga.jpg` (`1152x864`)
   - Trainer Portrait: `trainers/aarav-mehta.jpg` (`960x720`, photorealistic portrait)
-- **Preserved Locally Rendered Illustrative Coach Cards:** `trainers/ananya-iyer.jpg`, `trainers/diya-menon.jpg`, `trainers/kabir-sharma.jpg`, `trainers/meera-nair.jpg`, `trainers/rohan-kulkarni.jpg` (`800x600`, preserved after image-generation service `HTTP 429` quota exhaustion; honestly labeled as illustrative coach profile cards in `alt` text)
+- **Preserved Trainer Assets & Uniform Avatar Treatment:** All six `frontend/public/images/trainers/*.jpg` assets (`aarav-mehta.jpg`, `ananya-iyer.jpg`, `diya-menon.jpg`, `kabir-sharma.jpg`, `meera-nair.jpg`, `rohan-kulkarni.jpg`) remain preserved on disk; because the image-generation quota remained exhausted (`HTTP 429`), all trainer cards consistently display a circular monogram avatar header in UI with explicit `"Illustrative coach"` disclosure.
 
-Detailed Phase 7 test coverage, Lighthouse before-and-after metrics, `axe-core` audit output, security hardening, and deployment readiness are documented in [docs/07-phase-7-testing-and-quality-report.md](./docs/07-phase-7-testing-and-quality-report.md).
+Detailed Phase 7 test coverage, Lighthouse metrics, `axe-core` audit output, final UI/UX refinement verification (`docs/evidence/phase-7-refinement/`), security hardening, and deployment readiness are documented in [docs/07-phase-7-testing-and-quality-report.md](./docs/07-phase-7-testing-and-quality-report.md).
 
 ---
 
