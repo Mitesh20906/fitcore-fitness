@@ -31,12 +31,12 @@ export default function SiteFooter() {
             <h2 className="font-heading text-sm font-semibold text-foreground">
               Explore FitCore
             </h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-7 items-center rounded-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {link.label}
                   </Link>

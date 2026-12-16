@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { buildBookingHref, CATEGORY_LABELS } from "@/lib/constants";
 
-export default function ProgramCard({ program }) {
+export default function ProgramCard({ program, priority = false }) {
   const categoryLabel = CATEGORY_LABELS[program.category] || program.category;
   const sessionLabels = [];
   if (program.supportsGroup) sessionLabels.push("Group Class");
@@ -26,6 +26,8 @@ export default function ProgramCard({ program }) {
           src={program.imageUrl || "/images/programs/strength.jpg"}
           alt={`${program.name} — ${categoryLabel} studio session`}
           fill
+          priority={priority}
+          fetchPriority={priority ? "high" : undefined}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           className="object-cover"
         />

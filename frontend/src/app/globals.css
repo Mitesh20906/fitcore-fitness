@@ -104,3 +104,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Preserve clear keyboard focus outline in Windows Forced Colors Mode */
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -35,6 +35,8 @@ const envSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
   BOOKING_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   BOOKING_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  BOOKING_LOOKUP_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
+  BOOKING_LOOKUP_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
   SMTP_HOST: z.string().optional().transform(parseOptionalTrimmed),
   SMTP_PORT: z.preprocess(
     (val) => (val === "" || val === undefined ? 587 : val),

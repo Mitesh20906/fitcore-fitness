@@ -231,7 +231,7 @@ describe("Phase 6 Confirmation Email Service, Template & Security", () => {
     expect(dbBooking.emailError).not.toContain("fail.user@example.com");
     expect(dbBooking.emailError).not.toContain("supersecretsmtp");
 
-    // Confirmation lookup requires valid token and exposes FAILED emailStatus without raw error
+    // Confirmation lookup requires valid token, sets rate limit headers, and hides internal emailError
     await expect(
       getBookingConfirmation(result.booking.bookingReference, "invalid.token")
     ).rejects.toThrow();
@@ -241,15 +241,53 @@ describe("Phase 6 Confirmation Email Service, Template & Security", () => {
       .set("X-Confirmation-Token", result.confirmationToken);
 
     expect(lookupRes.statusCode).toBe(200);
+    expect(lookupRes.headers["ratelimit-limit"]).toBeDefined();
     expect(lookupRes.body.booking.status).toBe("CONFIRMED");
     expect(lookupRes.body.booking.emailStatus).toBe("FAILED");
     expect(lookupRes.body.booking.emailError).toBeUndefined();
 
-    // Verify sanitizeEmailError helper directly
-    expect(
-      sanitizeEmailError({ code: "ETIMEDOUT", message: "Timeout to test@domain.com" })
-    ).toBe("ETIMEDOUT: Timeout to [redacted-email]");
+    // Verify sanitizeEmailError scrubs SMTP URIs, IPs/ports, auth tokens, and hostnames
+    const sanitized = sanitizeEmailError({
+      code: "econnrefused",
+      message:
+        "connect smtps://svc_user:mysecret@smtp.internal.local:587 AUTH PLAIN dG9rZW4= 127.0.0.1:59999 user=admin secret=xyz to test@domain.com",
+    });
+    expect(sanitized).toMatch(/^ECONNREFUSED:/);
+    expect(sanitized).not.toContain("mysecret");
+    expect(sanitized).not.toContain("smtp.internal.local");
+    expect(sanitized).not.toContain("127.0.0.1:59999");
+    expect(sanitized).not.toContain("dG9rZW4=");
+    expect(sanitized).not.toContain("test@domain.com");
+    expect(sanitized).not.toContain("xyz");
+
+    // Verify SQL-injection-like schedule filter input is blocked by Zod
+    const sqliRes = await request(app).get("/api/schedules?date=' OR 1=1--");
+    expect(sqliRes.statusCode).toBe(400);
+    expect(sqliRes.body.error.code).toBe("VALIDATION_ERROR");
 
     consoleWarnSpy.mockRestore();
+  });
+
+  test("Conflicting idempotency key reuse rejects with 409 and never mutates booking or sends duplicate email", async () => {
+    const sharedKey = crypto.randomUUID();
+    const first = await createBooking({
+      scheduleId: testSchedule.id,
+      idempotencyKey: sharedKey,
+      customerName: "Vikram Seth",
+      customerEmail: "vikram.idemp@example.com",
+      customerPhone: "+91 98765 55555",
+    });
+    expect(first.statusCode).toBe(201);
+
+    const conflictRes = await request(app).post("/api/bookings").send({
+      scheduleId: testSchedule.id,
+      idempotencyKey: sharedKey,
+      customerName: "Different Guest",
+      customerEmail: "other.guest@example.com",
+      customerPhone: "+91 98765 66666",
+    });
+
+    expect(conflictRes.statusCode).toBe(409);
+    expect(conflictRes.body.error.code).toBe("IDEMPOTENCY_KEY_CONFLICT");
   });
 });

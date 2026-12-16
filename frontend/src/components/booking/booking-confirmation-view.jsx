@@ -354,106 +354,94 @@ export default function BookingConfirmationView() {
 
         <CardContent className="space-y-6 pt-6">
           <dl className="grid gap-5 text-sm sm:grid-cols-2">
-            <div className="flex items-start gap-3">
-              <Dumbbell
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Fitness Program
-                </dt>
-                <dd className="font-heading text-base font-semibold text-foreground">
-                  {booking.program?.name}
-                </dd>
-                <p className="text-xs text-muted-foreground">
+            <div className="space-y-1">
+              <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Dumbbell
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Fitness Program</span>
+              </dt>
+              <dd className="pl-6 font-heading text-base font-semibold text-foreground">
+                {booking.program?.name}
+                <span className="block font-sans text-xs font-normal text-muted-foreground">
                   {booking.program?.durationMinutes} minutes
-                </p>
-              </div>
+                </span>
+              </dd>
             </div>
 
-            <div className="flex items-start gap-3">
-              <MapPin
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Studio Location
-                </dt>
-                <dd className="font-heading text-base font-semibold text-foreground">
-                  {booking.location?.name}
-                </dd>
-                <p className="text-xs text-muted-foreground">
+            <div className="space-y-1">
+              <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <MapPin
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Studio Location</span>
+              </dt>
+              <dd className="pl-6 font-heading text-base font-semibold text-foreground">
+                {booking.location?.name}
+                <span className="block font-sans text-xs font-normal text-muted-foreground">
                   {booking.location?.addressLine}, {booking.location?.city}
-                </p>
-              </div>
+                </span>
+              </dd>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Calendar
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Session Date (IST)
-                </dt>
-                <dd className="font-medium text-foreground">
-                  {formatISTDateLabel(booking.sessionDate)}
-                </dd>
-              </div>
+            <div className="space-y-1">
+              <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Calendar
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Session Date (IST)</span>
+              </dt>
+              <dd className="pl-6 font-medium text-foreground">
+                {formatISTDateLabel(booking.sessionDate)}
+              </dd>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Clock
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Time Slot ({booking.timezone})
-                </dt>
-                <dd className="font-medium text-foreground">
-                  {booking.startTime} – {booking.endTime} IST
-                </dd>
-              </div>
+            <div className="space-y-1">
+              <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Clock
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Time Slot ({booking.timezone})</span>
+              </dt>
+              <dd className="pl-6 font-medium text-foreground">
+                {booking.startTime} – {booking.endTime} IST
+              </dd>
             </div>
 
-            <div className="flex items-start gap-3">
-              <User
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Assigned Trainer
-                </dt>
-                <dd className="font-medium text-foreground">
-                  {booking.trainer?.fullName}
-                </dd>
-                <p className="text-xs text-muted-foreground">
+            <div className="space-y-1">
+              <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <User
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Assigned Trainer</span>
+              </dt>
+              <dd className="pl-6 font-medium text-foreground">
+                {booking.trainer?.fullName}
+                <span className="block text-xs font-normal text-muted-foreground">
                   {booking.trainer?.specialty}
-                </p>
-              </div>
+                </span>
+              </dd>
             </div>
 
-            <div className="flex items-start gap-3">
-              <Mail
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <div>
-                <dt className="text-xs font-medium text-muted-foreground">
-                  Guest Contact
-                </dt>
-                <dd className="font-medium text-foreground">
-                  {booking.customerName}
-                </dd>
-                <p className="text-xs text-muted-foreground">
+            <div className="space-y-1">
+              <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Mail
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Guest Contact</span>
+              </dt>
+              <dd className="pl-6 font-medium text-foreground">
+                {booking.customerName}
+                <span className="block text-xs font-normal text-muted-foreground">
                   {booking.maskedEmail}
-                </p>
-              </div>
+                </span>
+              </dd>
             </div>
           </dl>
 

@@ -45,9 +45,13 @@ Fitness Task-2/
 ## Local Image Assets & Licensing
 
 All images under `frontend/public/images/` are stored locally with zero external image URLs:
-- **AI-Generated Local Studio Photography (project-owned):** `hero-fitness.jpg`, `programs/yoga.jpg`, `locations/midtown-athletic.jpg`
-- **Derived Cropped Studio Photography (from the locally generated studio renders):** `programs/strength.jpg`, `programs/cardio.jpg`, `programs/personal-training.jpg`, `locations/downtown-flagship.jpg`, `locations/westside-yoga.jpg`
-- **Locally Rendered Illustrative Coach Portraits:** `trainers/*.jpg` (6 FitCore coaching team monogram/portrait cards)
+- **AI-Generated Local Studio & Portrait Photography (project-owned):**
+  - Hero & Programs: `hero-fitness.jpg` (`1280x720`, `166 KB`), `programs/strength.jpg`, `programs/yoga.jpg`, `programs/cardio.jpg`, `programs/personal-training.jpg` (all `1152x864` unique studio photographs)
+  - Locations: `locations/downtown-flagship.jpg` (`1200x675`), `locations/midtown-athletic.jpg` (`1152x864`), `locations/westside-yoga.jpg` (`1152x864`)
+  - Trainer Portrait: `trainers/aarav-mehta.jpg` (`960x720`, photorealistic portrait)
+- **Preserved Locally Rendered Illustrative Coach Cards:** `trainers/ananya-iyer.jpg`, `trainers/diya-menon.jpg`, `trainers/kabir-sharma.jpg`, `trainers/meera-nair.jpg`, `trainers/rohan-kulkarni.jpg` (`800x600`, preserved after image-generation service `HTTP 429` quota exhaustion; honestly labeled as illustrative coach profile cards in `alt` text)
+
+Detailed Phase 7 test coverage, Lighthouse before-and-after metrics, `axe-core` audit output, security hardening, and deployment readiness are documented in [docs/07-phase-7-testing-and-quality-report.md](./docs/07-phase-7-testing-and-quality-report.md).
 
 ---
 

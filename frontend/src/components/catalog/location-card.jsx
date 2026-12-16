@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { buildBookingHref } from "@/lib/constants";
 
-export default function LocationCard({ location }) {
+export default function LocationCard({ location, priority = false }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden pt-0 shadow-sm transition-shadow hover:shadow-md">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
@@ -20,6 +20,8 @@ export default function LocationCard({ location }) {
           src={location.imageUrl || "/images/locations/downtown-flagship.jpg"}
           alt={`${location.name} interior in ${location.city}`}
           fill
+          priority={priority}
+          fetchPriority={priority ? "high" : undefined}
           sizes="(max-width: 768px) 100vw, 33vw"
           className="object-cover"
         />

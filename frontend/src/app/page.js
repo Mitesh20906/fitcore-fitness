@@ -53,12 +53,13 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-md">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-md">
                 <Image
                   src="/images/hero-fitness.jpg"
                   alt="FitCore Fitness strength and conditioning studio with squat racks and natural daylight"
                   fill
                   priority
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />

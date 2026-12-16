@@ -73,8 +73,8 @@ export default function ProgramsCatalog() {
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {programs.map((program) => (
-            <ProgramCard key={program.id} program={program} />
+          {programs.map((program, idx) => (
+            <ProgramCard key={program.id} program={program} priority={idx < 2} />
           ))}
         </div>
       )}

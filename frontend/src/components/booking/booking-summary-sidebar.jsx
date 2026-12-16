@@ -53,125 +53,117 @@ export default function BookingSummarySidebar({
 
       <CardContent className="space-y-4 text-sm">
         <dl className="space-y-3">
-          <div className="flex items-start gap-2.5">
-            <Dumbbell
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                Program
-              </dt>
-              <dd className="font-medium text-foreground">
-                {program ? program.name : "Not selected yet"}
-              </dd>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Dumbbell
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>Program</span>
+            </dt>
+            <dd className="pl-5.5 font-medium text-foreground">
+              {program ? program.name : "Not selected yet"}
               {program ? (
-                <p className="text-xs text-muted-foreground">
+                <span className="block text-xs font-normal text-muted-foreground">
                   {program.durationMinutes} min · {program.difficultyLevel}
-                </p>
+                </span>
               ) : null}
-            </div>
+            </dd>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <MapPin
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                Studio Location
-              </dt>
-              <dd className="font-medium text-foreground">
-                {location ? location.name : "Not selected yet"}
-              </dd>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <MapPin
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>Studio Location</span>
+            </dt>
+            <dd className="pl-5.5 font-medium text-foreground">
+              {location ? location.name : "Not selected yet"}
               {location ? (
-                <p className="text-xs text-muted-foreground">{location.city}</p>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {location.city}
+                </span>
               ) : null}
-            </div>
+            </dd>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <Users
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                Session Format
-              </dt>
-              <dd className="font-medium text-foreground">
-                {formatSessionTypeLabel(sessionType)}
-              </dd>
-            </div>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Users
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>Session Format</span>
+            </dt>
+            <dd className="pl-5.5 font-medium text-foreground">
+              {formatSessionTypeLabel(sessionType)}
+            </dd>
           </div>
+        </dl>
 
-          <Separator />
+        <Separator />
 
-          <div className="flex items-start gap-2.5">
-            <Calendar
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                Date (IST)
-              </dt>
-              <dd className="font-medium text-foreground">
-                {schedule?.sessionDate
-                  ? formatISTDateLabel(schedule.sessionDate)
-                  : selectedDate
-                    ? formatISTDateLabel(selectedDate)
-                    : "Not selected yet"}
-              </dd>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-2.5">
-            <Clock
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                Time Slot
-              </dt>
-              <dd className="font-medium text-foreground">
-                {schedule
-                  ? `${schedule.startTime} – ${schedule.endTime} IST`
+        <dl className="space-y-3">
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Calendar
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>Date (IST)</span>
+            </dt>
+            <dd className="pl-5.5 font-medium text-foreground">
+              {schedule?.sessionDate
+                ? formatISTDateLabel(schedule.sessionDate)
+                : selectedDate
+                  ? formatISTDateLabel(selectedDate)
                   : "Not selected yet"}
-              </dd>
+            </dd>
+          </div>
+
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Clock
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>Time Slot</span>
+            </dt>
+            <dd className="pl-5.5 font-medium text-foreground">
+              {schedule
+                ? `${schedule.startTime} – ${schedule.endTime} IST`
+                : "Not selected yet"}
               {schedule ? (
-                <p className="text-xs text-muted-foreground">
+                <span className="block text-xs font-normal text-muted-foreground">
                   {schedule.spotsRemaining} of {schedule.capacity}{" "}
                   {schedule.spotsRemaining === 1 ? "spot" : "spots"} left
-                </p>
+                </span>
               ) : null}
-            </div>
+            </dd>
           </div>
 
-          <div className="flex items-start gap-2.5">
-            <User
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0 flex-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                Trainer
-              </dt>
-              <dd className="font-medium text-foreground">
-                {effectiveTrainer
-                  ? effectiveTrainer.fullName
-                  : sessionType === "GROUP_CLASS"
-                    ? "Assigned on slot selection"
-                    : "Not selected yet"}
-              </dd>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <User
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>Trainer</span>
+            </dt>
+            <dd className="pl-5.5 font-medium text-foreground">
+              {effectiveTrainer
+                ? effectiveTrainer.fullName
+                : sessionType === "GROUP_CLASS"
+                  ? "Assigned on slot selection"
+                  : "Not selected yet"}
               {effectiveTrainer?.specialty ? (
-                <p className="text-xs text-muted-foreground">
+                <span className="block text-xs font-normal text-muted-foreground">
                   {effectiveTrainer.specialty}
-                </p>
+                </span>
               ) : null}
-            </div>
+            </dd>
           </div>
         </dl>
 

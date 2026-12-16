@@ -81,7 +81,7 @@ export default function AboutPage() {
             <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted shadow-sm">
               <Image
                 src="/images/locations/downtown-flagship.jpg"
-                alt="FitCore Downtown strength floor with barbell racks"
+                alt="FitCore Downtown strength floor with sunlit squat racks, dumbbells, and wood slat walls"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
                 className="object-cover"

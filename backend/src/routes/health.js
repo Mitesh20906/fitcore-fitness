@@ -22,7 +22,7 @@ router.get("/db", async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (err) {
-    console.error("Database health check failed:", err.message);
+    console.error("Database health check failed:", err?.code || "DB_CONNECTION_ERROR");
     res.status(503).json({
       status: "error",
       database: "disconnected",

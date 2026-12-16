@@ -4,7 +4,10 @@ const {
   bookingReferenceParamSchema,
 } = require("../validators/apiSchemas");
 const { validateBody, validateParams } = require("../middleware/validate");
-const { bookingCreateLimiter } = require("../middleware/rateLimiters");
+const {
+  bookingCreateLimiter,
+  bookingLookupLimiter,
+} = require("../middleware/rateLimiters");
 const {
   createBooking,
   getBookingConfirmation,
@@ -32,6 +35,7 @@ router.post(
 
 router.get(
   "/:reference",
+  bookingLookupLimiter,
   validateParams(bookingReferenceParamSchema),
   async (req, res, next) => {
     try {

@@ -13,14 +13,22 @@ import {
 } from "@/components/ui/card";
 import { buildBookingHref } from "@/lib/constants";
 
-export default function TrainerCard({ trainer }) {
+export default function TrainerCard({ trainer, priority = false }) {
+  const hasPortraitPhoto = trainer.slug === "aarav-mehta";
+
   return (
     <Card className="flex h-full flex-col overflow-hidden pt-0 shadow-sm transition-shadow hover:shadow-md">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
         <Image
           src={trainer.imageUrl || "/images/trainers/aarav-mehta.jpg"}
-          alt={`${trainer.fullName} — ${trainer.specialty}`}
+          alt={
+            hasPortraitPhoto
+              ? `${trainer.fullName} — ${trainer.specialty} coach portrait`
+              : `${trainer.fullName} — ${trainer.specialty} illustrative coach profile card`
+          }
           fill
+          priority={priority}
+          fetchPriority={priority ? "high" : undefined}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover object-top"
         />

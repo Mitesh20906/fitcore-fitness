@@ -41,8 +41,8 @@ export default function LocationsCatalog() {
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {locations.map((location) => (
-        <LocationCard key={location.id} location={location} />
+      {locations.map((location, idx) => (
+        <LocationCard key={location.id} location={location} priority={idx < 2} />
       ))}
     </div>
   );

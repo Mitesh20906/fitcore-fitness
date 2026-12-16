@@ -100,8 +100,8 @@ export default function TrainersCatalog() {
         />
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {trainers.map((trainer) => (
-            <TrainerCard key={trainer.id} trainer={trainer} />
+          {trainers.map((trainer, idx) => (
+            <TrainerCard key={trainer.id} trainer={trainer} priority={idx < 2} />
           ))}
         </div>
       )}

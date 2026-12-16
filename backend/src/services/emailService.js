@@ -36,13 +36,18 @@ function isSmtpConfigured(config) {
 }
 
 function sanitizeEmailError(err) {
-  const rawCode = err && err.code ? String(err.code).trim() : "";
+  const rawCode = err && err.code ? String(err.code).trim().toUpperCase() : "";
   const rawMsg = err && err.message ? String(err.message) : "Email delivery failed";
 
-  // Strip potential email addresses, tokens, and auth parameters before logging or storing
+  // Strip emails, SMTP URIs, auth headers/secrets, hostnames, and IP:port connection details
   const scrubbed = rawMsg
+    .replace(/smtps?:\/\/[^\s"']+/gi, "[redacted-smtp-uri]")
+    .replace(/\bAUTH\s+[A-Z0-9_-]+\s+\S+/gi, "AUTH [redacted]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted-email]")
-    .replace(/pass(?:word)?\s*[:=]\s*\S+/gi, "pass=[redacted]")
+    .replace(/\b(pass(?:word)?|secret|token|user(?:name)?)\s*[:=]\s*\S+/gi, "$1=[redacted]")
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?\b/g, "[redacted-host]")
+    .replace(/\b[a-z0-9.-]+\.[a-z]{2,}(?::\d{1,5})\b/gi, "[redacted-host]")
     .replace(/\s+/g, " ")
     .trim();
 
