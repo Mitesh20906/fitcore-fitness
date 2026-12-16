@@ -48,33 +48,31 @@ export const MEMBERSHIP_PLANS = [
   {
     slug: "basic",
     name: "Basic",
-    subtitle: "Single-Studio Access",
-    pricingNote: "Enquiry-based studio pricing",
-    badge: "Starter Friendly",
+    subtitle: "Single-Studio",
+    pricingNote: "Pricing available on studio enquiry",
+    badge: "Starter",
     description:
-      "Ideal for members training consistently at one home studio with access to open floor equipment and core group classes.",
+      "Open-floor access and core group classes at your preferred home studio.",
     features: [
-      "Full floor access at your chosen home studio",
-      "Group strength, cardio, and yoga classes (subject to schedule availability)",
-      "Introductory equipment orientation session",
-      "Locker room and shower access",
+      "Full floor access at one Bengaluru studio",
+      "Group strength, cardio, and yoga classes",
+      "Introductory equipment orientation",
     ],
-    ctaLabel: "Book a Trial Session",
+    ctaLabel: "Book Trial Session",
     highlighted: false,
   },
   {
     slug: "premium",
     name: "Premium",
-    subtitle: "All-Studio Access",
-    pricingNote: "Enquiry-based all-club pricing",
+    subtitle: "All-Club Access",
+    pricingNote: "Pricing available on studio enquiry",
     badge: "Most Flexible",
     description:
-      "Designed for members who want unlimited multi-studio flexibility across Downtown Flagship, Westside Yoga, and Midtown Athletic Club.",
+      "Unlimited training across all three Bengaluru FitCore studios plus recovery lounge perks.",
     features: [
-      "Access to all 3 FitCore Bengaluru studios",
-      "Priority access across Strength, Yoga, and HIIT Cardio group classes",
-      "Quarterly movement & mobility check-in",
-      "Recovery lounge and herbal tea bar amenities",
+      "Access to all 3 Bengaluru studios",
+      "Unlimited Strength, Yoga, and Cardio classes",
+      "Quarterly mobility check-in & recovery lounge",
     ],
     ctaLabel: "Book Now",
     highlighted: true,
@@ -82,18 +80,17 @@ export const MEMBERSHIP_PLANS = [
   {
     slug: "personal-training",
     name: "Personal Training",
-    subtitle: "1-on-1 Coaching Pass",
+    subtitle: "1-on-1 Coaching",
     pricingNote: "Custom coaching quote on enquiry",
-    badge: "1-on-1 Coaching",
+    badge: "1-on-1",
     description:
-      "Tailored for individuals seeking dedicated 1-on-1 assessment, custom training blocks, and direct coach scheduling.",
+      "Dedicated coaching blocks tailored to your strength, conditioning, and mobility goals.",
     features: [
-      "1-on-1 movement screen and goal planning",
-      "Dedicated coaching with your chosen FitCore trainer",
-      "Custom strength, conditioning, or mobility progression",
-      "Includes studio access on coached session days",
+      "1-on-1 assessment and custom plan",
+      "Dedicated coaching with your chosen trainer",
+      "Studio floor access on coached session days",
     ],
-    ctaLabel: "Book Personal Coaching",
+    ctaLabel: "Book 1-on-1 Session",
     highlighted: false,
   },
 ];
@@ -102,7 +99,7 @@ export const FAQS = [
   {
     question: "Do I need an account or online payment to book a session?",
     answer:
-      "No. FitCore online booking does not require an account login or upfront online payment. You can select a program, studio, and open slot directly when online booking opens in Phase 5.",
+      "No. FitCore online booking does not require an account login or upfront online payment. Select a program, studio, and open slot directly online.",
   },
   {
     question: "How do Group Classes and 1-on-1 Personal Training differ?",

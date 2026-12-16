@@ -5,6 +5,7 @@ export default function SectionHeading({
   title,
   description,
   as: HeadingTag = "h2",
+  headingId,
   align = "left",
   className,
 }) {
@@ -21,7 +22,10 @@ export default function SectionHeading({
           {eyebrow}
         </p>
       ) : null}
-      <HeadingTag className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      <HeadingTag
+        id={headingId}
+        className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+      >
         {title}
       </HeadingTag>
       {description ? (

@@ -89,7 +89,7 @@ export default function ContactPage() {
         <SectionHeading
           eyebrow="Studio Directory"
           title="Branch Contact Details"
-          description="Live directory details loaded from the FitCore studio catalog."
+          description="Phone numbers, studio emails, and opening hours for all three Bengaluru branches."
         />
         <StudioDirectory />
       </Container>

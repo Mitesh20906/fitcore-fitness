@@ -33,7 +33,7 @@ export default function MembershipsPage() {
           as="h1"
           eyebrow="Memberships"
           title="Membership Plans"
-          description="Choose a flexible studio membership or 1-on-1 coaching pass. Membership rates are shared on enquiry—no online payment or subscription checkout is required."
+          description="Flexible plans across single-studio access, all-club membership, and 1-on-1 coaching—with pricing shared on studio enquiry."
         />
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -41,7 +41,9 @@ export default function MembershipsPage() {
             <Card
               key={plan.slug}
               className={`flex h-full flex-col ${
-                plan.highlighted ? "border-primary shadow-md" : "shadow-sm"
+                plan.highlighted
+                  ? "border-primary/70 ring-1 ring-primary/20 shadow-md"
+                  : "shadow-sm"
               }`}
             >
               <CardHeader className="space-y-3">
@@ -65,9 +67,6 @@ export default function MembershipsPage() {
               </CardHeader>
 
               <CardContent className="flex-1">
-                <h2 className="mb-3 font-heading text-sm font-semibold text-foreground">
-                  Included Benefits
-                </h2>
                 <ul className="space-y-2.5 text-sm text-muted-foreground">
                   {plan.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5">
@@ -81,7 +80,7 @@ export default function MembershipsPage() {
                 </ul>
               </CardContent>
 
-              <CardFooter className="flex flex-col gap-2.5 border-t border-border pt-5">
+              <CardFooter className="border-t border-border pt-5">
                 <Button
                   asChild
                   variant={plan.highlighted ? "default" : "outline"}
@@ -92,9 +91,6 @@ export default function MembershipsPage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
-                <Button asChild variant="ghost" size="sm" className="w-full">
-                  <Link href="/contact">Enquire About Rates</Link>
-                </Button>
               </CardFooter>
             </Card>
           ))}
@@ -103,13 +99,13 @@ export default function MembershipsPage() {
         <Alert className="p-5">
           <Info className="h-4 w-4 text-primary" aria-hidden="true" />
           <div>
-            <AlertTitle>Enquiry-Based Membership Pricing</AlertTitle>
+            <AlertTitle>Enquiry-Based Studio Pricing</AlertTitle>
             <AlertDescription className="mt-1">
-              FitCore Fitness shares monthly and quarterly membership rates directly at each studio desk or via our{" "}
+              Rates are shared at the studio desk or via our{" "}
               <Link href="/contact" className="font-medium text-primary underline-offset-4 hover:underline">
                 Contact page
               </Link>
-              . You can book individual studio sessions directly online without purchasing a membership upfront.
+              . No online payment or membership signup is required to book an individual session.
             </AlertDescription>
           </div>
         </Alert>

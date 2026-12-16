@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Compass, Target } from "lucide-react";
 import Container from "@/components/shared/container";
 import SectionHeading from "@/components/shared/section-heading";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildPageMetadata } from "@/lib/seo";
@@ -54,15 +53,17 @@ export default function AboutPage() {
       <Container>
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="space-y-5 lg:col-span-6">
-            <Badge variant="secondary">About FitCore Fitness</Badge>
+            <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+              About FitCore Fitness
+            </p>
             <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
               Integrated Strength Gyms &amp; Mindful Yoga Studios
             </h1>
             <p className="text-base leading-relaxed text-muted-foreground">
-              FitCore Fitness was designed around a straightforward idea: people stay consistent when structured strength training, cardiovascular conditioning, and calm mobility work belong to one cohesive studio community.
+              FitCore Fitness is a fictional demonstration brand built around a simple idea: members stay consistent when strength coaching, conditioning, and yoga belong to one welcoming community.
             </p>
             <p className="text-base leading-relaxed text-muted-foreground">
-              Across our three fictional Bengaluru studios, members train in small coached groups or 1-on-1 personal sessions tailored to realistic weekly routines.
+              Across our three Bengaluru studios, our coaches guide small group classes and 1-on-1 training tailored to sustainable weekly routines.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Button asChild>
@@ -72,6 +73,9 @@ export default function AboutPage() {
                 </Link>
               </Button>
               <Button asChild variant="outline">
+                <Link href="/trainers">Meet Our Trainers</Link>
+              </Button>
+              <Button asChild variant="ghost">
                 <Link href="/locations">View Studios</Link>
               </Button>
             </div>
@@ -209,18 +213,23 @@ export default function AboutPage() {
           <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-heading text-xl font-bold">
-                Experience FitCore in Person
+                Meet the Coaches &amp; Visit a Studio
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Explore our classes or reserve a session at any of our three Bengaluru studios.
+                Explore our coaching roster or reserve a session at any of our three Bengaluru branches.
               </p>
             </div>
-            <Button asChild>
-              <Link href="/booking">
-                Book a Session
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild variant="outline">
+                <Link href="/trainers">View Trainers</Link>
+              </Button>
+              <Button asChild>
+                <Link href="/booking">
+                  Book a Session
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </Container>

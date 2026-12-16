@@ -18,9 +18,9 @@ export default function LocationsPage() {
       <Container className="space-y-10">
         <SectionHeading
           as="h1"
-          eyebrow="Our Studios"
+          eyebrow="Studios"
           title="Gym &amp; Yoga Studio Locations"
-          description="Explore our three fictional Bengaluru FitCore studios, operating hours, amenities, and on-site coaching teams."
+          description="Explore our three fictional Bengaluru FitCore branches, operating hours, amenities, and on-site coaches."
         />
         <LocationsCatalog />
       </Container>

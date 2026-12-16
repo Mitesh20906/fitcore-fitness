@@ -23,7 +23,7 @@ export default function BookingPage() {
           as="h1"
           eyebrow="Online Booking"
           title="Reserve Your FitCore Session"
-          description="Select your program, studio, live time slot in Asia/Kolkata (IST), and guest details to receive an instant booking reference."
+          description="Choose a program, studio, available time slot (IST), and contact details to receive an instant booking reference."
         />
 
         <Suspense

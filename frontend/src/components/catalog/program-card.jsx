@@ -43,19 +43,19 @@ export default function ProgramCard({ program, priority = false }) {
         <CardTitle className="font-heading text-lg font-bold leading-snug">
           {program.name}
         </CardTitle>
-        <CardDescription className="line-clamp-3 text-sm leading-relaxed">
-          {program.description || program.shortDescription}
+        <CardDescription className="line-clamp-2 text-sm leading-relaxed">
+          {program.shortDescription || program.description}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="mt-auto space-y-2 pt-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <Clock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>{program.durationMinutes} minutes per session</span>
+          <span>{program.durationMinutes} min session</span>
         </div>
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>Formats: {sessionLabels.join(" · ") || "Studio Session"}</span>
+          <span>{sessionLabels.join(" · ") || "Studio Session"}</span>
         </div>
       </CardContent>
 

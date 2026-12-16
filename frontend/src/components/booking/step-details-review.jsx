@@ -384,7 +384,7 @@ export default function StepDetailsReview({
               aria-hidden="true"
             />
             <p>
-              Your booking is processed safely with duplicate-submission protection and atomic seat reservation. No payment or account sign-in is required for Phase 5 reservations.
+              Your booking is processed safely with duplicate-submission protection and atomic seat reservation. No payment or account sign-in is required to complete your reservation.
             </p>
           </div>
 

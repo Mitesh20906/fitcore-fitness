@@ -29,7 +29,7 @@ export default function LocationCard({ location, priority = false }) {
 
       <CardHeader className="space-y-2 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="outline">{location.city} · Sample Studio</Badge>
+          <Badge variant="outline">{location.city}</Badge>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
             <Users className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {location.activeTrainersCount ?? 0} Coaches

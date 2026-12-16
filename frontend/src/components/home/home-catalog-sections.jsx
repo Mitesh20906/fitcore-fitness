@@ -44,9 +44,10 @@ export default function HomeCatalogSections() {
       <section aria-labelledby="home-programs-heading" className="space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="Fitness Programs"
-            title="Disciplined Training for Every Goal"
-            description="Structured group classes and 1-on-1 coaching across strength, yoga, cardio, and personal performance."
+            headingId="home-programs-heading"
+            eyebrow="Programs"
+            title="Training Programs"
+            description="Structured group classes and 1-on-1 coaching across strength, yoga, and cardio."
           />
           <Button asChild variant="outline" className="w-fit shrink-0">
             <Link href="/programs">
@@ -82,9 +83,10 @@ export default function HomeCatalogSections() {
       <section aria-labelledby="home-trainers-heading" className="space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="Coaching Team"
-            title="Certified Coaches & Yoga Instructors"
-            description="Meet dedicated specialists across strength mechanics, breath-led yoga, and metabolic conditioning."
+            headingId="home-trainers-heading"
+            eyebrow="Trainers"
+            title="Meet Featured Coaches"
+            description="Experienced instructors guiding strength mechanics, yoga mobility, and conditioning."
           />
           <Button asChild variant="outline" className="w-fit shrink-0">
             <Link href="/trainers">
@@ -117,12 +119,13 @@ export default function HomeCatalogSections() {
       </section>
 
       {/* Studio Locations */}
-      <section aria-labelledby="home-locations-heading" className="space-y-8">
+      <section id="studio-locations" aria-labelledby="home-locations-heading" className="space-y-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="Studio Locations"
+            headingId="home-locations-heading"
+            eyebrow="Locations"
             title="Three Bengaluru Studios"
-            description="Fictional studio locations equipped for barbell strength, heated yoga, and athletic conditioning."
+            description="Sample studios equipped for barbell strength, restorative yoga, and conditioning."
           />
           <Button asChild variant="outline" className="w-fit shrink-0">
             <Link href="/locations">

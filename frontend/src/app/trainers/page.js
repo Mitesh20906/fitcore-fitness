@@ -18,9 +18,9 @@ export default function TrainersPage() {
       <Container className="space-y-10">
         <SectionHeading
           as="h1"
-          eyebrow="Coaching Roster"
+          eyebrow="Trainers"
           title="Meet Our Trainers"
-          description="Filter coaches by studio location to review specializations, certifications, and coaching experience."
+          description="Filter our six coaches by studio to view specialties, certifications, and experience. Profiles and avatar cards represent illustrative demonstration data."
         />
         <TrainersCatalog />
       </Container>

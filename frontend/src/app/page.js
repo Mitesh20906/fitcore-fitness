@@ -23,21 +23,29 @@ export const metadata = buildPageMetadata({
 
 const WHY_ICONS = [Dumbbell, HeartHandshake, MapPin, CalendarCheck2];
 
+const STUDIO_HIGHLIGHTS = [
+  { count: "3 Studios", label: "Across Bengaluru", href: "/locations" },
+  { count: "4 Programs", label: "Strength, Yoga, Cardio & 1-on-1", href: "/programs" },
+  { count: "6 Trainers", label: "Certified Coaches", href: "/trainers" },
+];
+
 export default function HomePage() {
   return (
-    <div className="space-y-16 pb-16 md:space-y-24 md:pb-24">
+    <div className="space-y-14 pb-16 md:space-y-20 md:pb-20">
       {/* Hero Section */}
-      <section className="border-b border-border bg-card py-12 md:py-20">
+      <section className="border-b border-border bg-card py-10 md:py-16">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="space-y-6 lg:col-span-6">
-              <Badge variant="secondary">Bengaluru Gyms &amp; Yoga Studios</Badge>
+            <div className="space-y-5 lg:col-span-6">
+              <p className="text-xs font-semibold tracking-wider text-primary uppercase">
+                Bengaluru Gyms &amp; Yoga Studios
+              </p>
               <h1 className="font-heading text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
                 Train Strong.{" "}
                 <span className="text-primary">Live Better.</span>
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                FitCore Fitness brings coached barbell strength, breath-led yoga, metabolic conditioning, and 1-on-1 personal training together across three welcoming Bengaluru studios.
+                Coached barbell strength, mindful yoga, interval conditioning, and 1-on-1 personal training—ready to book online with live studio slots.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Button asChild size="lg">
@@ -49,6 +57,24 @@ export default function HomePage() {
                 <Button asChild variant="outline" size="lg">
                   <Link href="/programs">Explore Programs</Link>
                 </Button>
+              </div>
+
+              {/* Compact Catalog Highlights */}
+              <div className="grid grid-cols-3 gap-3 border-t border-border pt-5">
+                {STUDIO_HIGHLIGHTS.map((item) => (
+                  <Link
+                    key={item.count}
+                    href={item.href}
+                    className="group rounded-lg border border-border/70 bg-background/60 p-3 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <p className="font-heading text-base font-bold text-foreground group-hover:text-primary sm:text-lg">
+                      {item.count}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {item.label}
+                    </p>
+                  </Link>
+                ))}
               </div>
             </div>
 
@@ -69,8 +95,8 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* API-Driven Featured Programs, Trainers & Locations */}
-      <Container className="space-y-20">
+      {/* Featured Programs, Coaches & Studios */}
+      <Container className="space-y-16">
         <HomeCatalogSections />
       </Container>
 
@@ -81,8 +107,8 @@ export default function HomePage() {
         <section className="space-y-8">
           <SectionHeading
             eyebrow="Why FitCore"
-            title="Built Around Consistent Progress"
-            description="Practical coaching, well-maintained training floors, and an integrated balance of strength and recovery."
+            title="Built Around Steady Progress"
+            description="Attentive coaching, clean equipment, and balanced strength and recovery sessions."
           />
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -114,13 +140,13 @@ export default function HomePage() {
       </Container>
 
       {/* Membership Introduction */}
-      <section className="border-y border-border bg-card py-14 md:py-20">
+      <section className="border-y border-border bg-card py-12 md:py-16">
         <Container className="space-y-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Memberships"
-              title="Flexible Studio Membership Options"
-              description="Enquiry-based membership plans tailored to single-studio training, all-club access, or 1-on-1 personal coaching."
+              title="Flexible Membership Options"
+              description="Compare single-studio access, all-club memberships, or 1-on-1 coaching with enquiry-based studio pricing."
             />
             <Button asChild variant="outline" className="w-fit shrink-0">
               <Link href="/memberships">
@@ -136,7 +162,7 @@ export default function HomePage() {
                 key={plan.slug}
                 className={
                   plan.highlighted
-                    ? "border-primary shadow-md"
+                    ? "border-primary/70 ring-1 ring-primary/20 shadow-md"
                     : "shadow-sm"
                 }
               >
@@ -161,7 +187,7 @@ export default function HomePage() {
                     {plan.description}
                   </p>
                   <ul className="space-y-1.5 text-sm">
-                    {plan.features.slice(0, 3).map((feature) => (
+                    {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2">
                         <Check
                           className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -194,13 +220,13 @@ export default function HomePage() {
           <CardContent className="flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-center md:p-10">
             <div className="max-w-2xl space-y-2">
               <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-                Start Training
+                Online Session Booking
               </p>
               <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
                 Ready to reserve your next gym or yoga session?
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Browse programs, choose a Bengaluru studio, or preview our upcoming 3-step booking flow.
+                Pick a program, choose one of our three Bengaluru studios, and confirm your spot in three quick steps.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -211,7 +237,7 @@ export default function HomePage() {
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link href="/contact">Contact Studios</Link>
+                <Link href="/locations">Explore Studios</Link>
               </Button>
             </div>
           </CardContent>

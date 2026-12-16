@@ -18,9 +18,9 @@ export default function ProgramsPage() {
       <Container className="space-y-10">
         <SectionHeading
           as="h1"
-          eyebrow="Training Catalog"
+          eyebrow="Our Programs"
           title="Fitness Programs"
-          description="Filter our strength, yoga, cardio, and personal training programs to compare durations, skill levels, and session formats."
+          description="Browse strength, yoga, cardio, and 1-on-1 coaching programs to compare duration, skill level, and session format."
         />
         <ProgramsCatalog />
       </Container>
