@@ -4,15 +4,18 @@ import Container from "@/components/shared/container";
 import { Separator } from "@/components/ui/separator";
 import { BRAND } from "@/lib/constants";
 
-const FOOTER_LINKS = [
+const PROGRAM_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Fitness Programs", href: "/programs" },
-  { label: "Studio Locations", href: "/locations" },
-  { label: "Trainers", href: "/trainers" },
-  { label: "Membership Plans", href: "/memberships" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Programs", href: "/programs" },
+  { label: "Memberships", href: "/memberships" },
   { label: "Book a Session", href: "/booking" },
+];
+
+const STUDIO_LINKS = [
+  { label: "About Us", href: "/about" },
+  { label: "Locations", href: "/locations" },
+  { label: "Trainers", href: "/trainers" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export default function SiteFooter() {
@@ -27,32 +30,64 @@ export default function SiteFooter() {
             </p>
           </div>
 
-          <div className="space-y-3 md:col-span-4">
-            <h2 className="font-heading text-sm font-semibold text-foreground">
-              Explore FitCore
-            </h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-              {FOOTER_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex min-h-7 items-center rounded-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div className="grid grid-cols-2 gap-6 md:col-span-4">
+            <div className="space-y-3">
+              <h2 className="font-heading text-sm font-semibold text-foreground">
+                Training
+              </h2>
+              <ul className="space-y-1.5 text-sm">
+                {PROGRAM_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-7 items-center rounded-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="font-heading text-sm font-semibold text-foreground">
+                Studios &amp; Team
+              </h2>
+              <ul className="space-y-1.5 text-sm">
+                {STUDIO_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-7 items-center rounded-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="space-y-3 md:col-span-4">
             <h2 className="font-heading text-sm font-semibold text-foreground">
-              Bengaluru Studios (Sample)
+              Bengaluru Studios
             </h2>
             <ul className="space-y-1.5 text-sm text-muted-foreground">
-              <li>FitCore Downtown Flagship — MG Road</li>
-              <li>FitCore Westside Yoga &amp; Mobility — Indiranagar</li>
-              <li>FitCore Midtown Athletic Club — Koramangala</li>
+              <li>
+                <Link href="/locations" className="hover:text-primary hover:underline underline-offset-4">
+                  FitCore Downtown Flagship — MG Road
+                </Link>
+              </li>
+              <li>
+                <Link href="/locations" className="hover:text-primary hover:underline underline-offset-4">
+                  FitCore Westside Yoga &amp; Mobility — Indiranagar
+                </Link>
+              </li>
+              <li>
+                <Link href="/locations" className="hover:text-primary hover:underline underline-offset-4">
+                  FitCore Midtown Athletic Club — Koramangala
+                </Link>
+              </li>
             </ul>
             <div className="pt-1 text-sm text-muted-foreground">
               <p>{BRAND.hoursSummary}</p>
@@ -72,7 +107,7 @@ export default function SiteFooter() {
         <Separator className="my-8" />
 
         <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; 2026 FitCore Fitness. Fictional brand created for internship demonstration.</p>
+          <p>&copy; 2026 FitCore Fitness. Fictional demonstration website built for internship evaluation.</p>
           <p>Train Strong. Live Better.</p>
         </div>
       </Container>

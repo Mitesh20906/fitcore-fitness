@@ -8,6 +8,7 @@ import BrandLogo from "@/components/shared/brand-logo";
 import Container from "@/components/shared/container";
 import ThemeSwitcher from "@/components/theme/theme-switcher";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
   SheetContent,
@@ -20,11 +21,14 @@ import { cn } from "@/lib/utils";
 
 export const NAV_ITEMS = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
   { label: "Programs", href: "/programs" },
+  { label: "Memberships", href: "/memberships" },
+  { label: "About Us", href: "/about" },
+];
+
+const SECONDARY_MOBILE_ITEMS = [
   { label: "Locations", href: "/locations" },
   { label: "Trainers", href: "/trainers" },
-  { label: "Memberships", href: "/memberships" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -46,39 +50,39 @@ export default function SiteHeader() {
       <Container className="flex h-16 items-center justify-between gap-4">
         <BrandLogo />
 
-        {/* Desktop Navigation */}
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active = isRouteActive(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-9 items-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active
-                        ? "bg-accent text-accent-foreground font-semibold"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        {/* Primary Desktop Navigation + Actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <nav aria-label="Primary" className="hidden md:block">
+            <ul className="flex items-center gap-1">
+              {NAV_ITEMS.map((item) => {
+                const active = isRouteActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "relative inline-flex min-h-9 items-center px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        active
+                          ? "font-semibold text-primary after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-        {/* Actions + Mobile Drawer Trigger */}
-        <div className="flex items-center gap-2">
           <ThemeSwitcher />
 
           <Button asChild className="hidden sm:inline-flex">
             <Link href="/booking">Book Now</Link>
           </Button>
 
+          {/* Mobile Drawer Trigger */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
@@ -87,7 +91,7 @@ export default function SiteHeader() {
                 size="icon"
                 aria-label="Open navigation menu"
                 data-testid="mobile-menu-trigger"
-                className="min-h-9 min-w-9 lg:hidden"
+                className="min-h-9 min-w-9 md:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </Button>
@@ -96,11 +100,11 @@ export default function SiteHeader() {
               <SheetHeader className="text-left">
                 <SheetTitle>FitCore Navigation</SheetTitle>
                 <SheetDescription>
-                  Explore programs, studios, coaches, and memberships.
+                  Browse programs, studios, trainers, and session booking.
                 </SheetDescription>
               </SheetHeader>
 
-              <nav aria-label="Mobile" className="mt-4">
+              <nav aria-label="Mobile" className="mt-4 space-y-4">
                 <ul className="space-y-1">
                   {NAV_ITEMS.map((item) => {
                     const active = isRouteActive(item.href);
@@ -111,18 +115,48 @@ export default function SiteHeader() {
                           aria-current={active ? "page" : undefined}
                           onClick={() => setMobileOpen(false)}
                           className={cn(
-                            "flex min-h-10 items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            "flex min-h-10 items-center rounded-md border-l-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             active
-                              ? "bg-accent text-accent-foreground font-semibold"
-                              : "text-foreground hover:bg-muted"
+                              ? "border-primary bg-primary/5 font-semibold text-primary"
+                              : "border-transparent text-foreground hover:bg-muted"
                           )}
                         >
-                          <span>{item.label}</span>
+                          {item.label}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
+
+                <Separator />
+
+                <div>
+                  <p className="px-3 pb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    Studios &amp; Support
+                  </p>
+                  <ul className="space-y-1">
+                    {SECONDARY_MOBILE_ITEMS.map((item) => {
+                      const active = isRouteActive(item.href);
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={active ? "page" : undefined}
+                            onClick={() => setMobileOpen(false)}
+                            className={cn(
+                              "flex min-h-9 items-center rounded-md border-l-2 px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              active
+                                ? "border-primary font-semibold text-primary"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </nav>
 
               <div className="mt-6 border-t border-border pt-4">

@@ -43,13 +43,13 @@ export default function ThemeSwitcher() {
         <Button
           type="button"
           variant="outline"
-          size="sm"
+          size="icon"
+          title={`Theme: ${activeLabel}`}
           aria-label={`Color theme: ${activeLabel}. Change theme`}
           data-testid="theme-switcher-trigger"
-          className="min-h-9 gap-2"
+          className="h-9 w-9 shrink-0"
         >
           <ActiveIcon className="h-4 w-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Theme</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
