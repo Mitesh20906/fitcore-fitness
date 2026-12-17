@@ -1,7 +1,7 @@
 # FitCore Fitness — Fitness Studio & Online Booking System
 
 **Internship Task 2:** Public Website + 3-Step Online Booking Flow (Fitness)  
-**Current Status:** Phase 4 — Public Website Development (Complete & Verified)  
+**Current Status:** Code, Testing & Readiness Audit Complete — Ready for GitHub Backup & Phase 8 Deployment  
 
 ---
 
@@ -26,19 +26,19 @@ Fitness Task-2/
 
 ---
 
-## Public Website & Booking Routes (Phases 4–5)
+## Public Website & Booking Routes (9 Pages)
 
 | Route | Purpose | Data Source |
 | :--- | :--- | :--- |
-| `/` | Public Home (hero, featured programs/trainers/studios, Why FitCore, memberships intro, FAQ, final CTA) | `GET /api/programs`, `/trainers`, `/locations` |
-| `/about` | Brand story, mission, vision, training philosophy, facilities, and values | Static editorial + local studio imagery |
+| `/` | Public Home (hero, studio highlights, featured programs/trainers/studios, Why FitCore, memberships intro, FAQ, final CTA) | `GET /api/programs`, `/trainers`, `/locations` |
+| `/about` | Brand story, mission, vision, training philosophy, facilities, values, and coaching links | Static editorial + local studio imagery |
 | `/programs` | Filterable catalog of Strength, Yoga, Cardio, and Personal Training programs | `GET /api/programs` |
 | `/locations` | Three fictional Bengaluru studio branches with addresses, hours, amenities, and coach counts | `GET /api/locations` |
-| `/trainers` | Coach directory with location-based filtering | `GET /api/trainers`, `GET /api/locations` |
+| `/trainers` | Coach directory with location-based filtering (illustrative monogram profile cards) | `GET /api/trainers`, `GET /api/locations` |
 | `/memberships` | Informational comparison of Basic, Premium, and Personal Training plans (enquiry-based pricing) | Static editorial |
 | `/contact` | Informational studio contact directory, operating hours, enquiry guidance, and FAQs | `GET /api/locations` |
 | `/booking` | Three-step online booking wizard (Service -> IST Schedule/Trainer -> Guest Details & Review) with query preselection | `GET /api/programs`, `/locations`, `/trainers`, `/schedules`; `POST /api/bookings` |
-| `/booking/confirmation` | Private session-scoped booking confirmation view (`noindex`, `X-Confirmation-Token` header lookup, honest `PENDING` email notice) | `GET /api/bookings/:reference` |
+| `/booking/confirmation` | Private session-scoped booking confirmation view (`noindex`, `X-Confirmation-Token` header lookup, live email status) | `GET /api/bookings/:reference` |
 
 ---
 
@@ -55,7 +55,7 @@ Detailed Phase 7 test coverage, Lighthouse metrics, `axe-core` audit output, fin
 
 ---
 
-## Implemented Backend Endpoints (Phase 2)
+## Implemented Backend Endpoints
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -64,13 +64,13 @@ Detailed Phase 7 test coverage, Lighthouse metrics, `axe-core` audit output, fin
 | `GET` | `/api/programs` | List active fitness programs (`category`, `sessionType` filters) |
 | `GET` | `/api/locations` | List active FitCore studio locations with active trainer counts |
 | `GET` | `/api/trainers` | List active trainers (`locationId`, `programId` filters) |
-| `GET` | `/api/schedules` | List upcoming schedules in `Asia/Kolkata` with `spotsRemaining` & availability |
+| `GET` | `/api/schedules` | List upcoming schedules in `Asia/Kolkata` with `spotsRemaining` & self-healing 14-day horizon check |
 | `POST` | `/api/bookings` | Zod-validated, transaction-safe, idempotent booking creation + post-commit Nodemailer confirmation email trigger |
 | `GET` | `/api/bookings/:reference` | Private confirmation lookup requiring signed `X-Confirmation-Token` header |
 
-### SEO & Discovery Routes (Phase 6)
-- `/sitemap.xml` ([sitemap.js](file:///c:/Users/User/Desktop/Internship%20Project/Fitness%20Task-2/frontend/src/app/sitemap.js)): Generated statically for the 8 public routes (`/`, `/programs`, `/locations`, `/trainers`, `/booking`, `/memberships`, `/about`, `/contact`).
-- `/robots.txt` ([robots.js](file:///c:/Users/User/Desktop/Internship%20Project/Fitness%20Task-2/frontend/src/app/robots.js)): Allows public pages, disallows `/booking/confirmation` and `/api/`, and references `${NEXT_PUBLIC_SITE_URL}/sitemap.xml`.
+### SEO & Discovery Routes
+- `/sitemap.xml` ([sitemap.js](./frontend/src/app/sitemap.js)): Generated statically for the 8 public routes (`/`, `/programs`, `/locations`, `/trainers`, `/booking`, `/memberships`, `/about`, `/contact`).
+- `/robots.txt` ([robots.js](./frontend/src/app/robots.js)): Allows public pages, disallows `/booking/confirmation` and `/api/`, and references `${NEXT_PUBLIC_SITE_URL}/sitemap.xml`.
 
 ---
 
@@ -88,7 +88,7 @@ cd backend
 npm.cmd install
 copy .env.example .env
 copy .env.test.example .env.test
-# Configure DATABASE_URL, SHADOW_DATABASE_URL, and BOOKING_TOKEN_SECRET in .env and .env.test
+# Configure DATABASE_URL, SHADOW_DATABASE_URL, FRONTEND_ORIGIN, and BOOKING_TOKEN_SECRET in .env and .env.test
 # Optional live SMTP (leave empty to keep emailStatus PENDING safely without real delivery):
 # SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, EMAIL_FROM
 
