@@ -80,7 +80,7 @@ const envSchema = z.object({
     .min(32, "BOOKING_TOKEN_SECRET must be at least 32 characters"),
   BOOKING_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(86400),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
-  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
   BOOKING_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   BOOKING_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   BOOKING_LOOKUP_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
