@@ -96,6 +96,11 @@ const envSchema = z.object({
     .transform((val) => parseBooleanFlag(val, false)),
   SMTP_USER: z.string().optional().transform(parseOptionalTrimmed),
   SMTP_PASS: z.string().optional().transform(parseOptionalTrimmed),
+  EMAIL_PROVIDER: z.preprocess(
+    (val) => (val === "" || val === undefined ? "auto" : String(val).trim().toLowerCase()),
+    z.enum(["auto", "brevo", "smtp"]).default("auto")
+  ),
+  BREVO_API_KEY: z.string().optional().transform(parseOptionalTrimmed),
   EMAIL_FROM: z
     .string()
     .optional()

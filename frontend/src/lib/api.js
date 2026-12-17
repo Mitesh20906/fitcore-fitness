@@ -59,17 +59,50 @@ function buildQuery(params = {}) {
   return qs ? `?${qs}` : "";
 }
 
-async function requestJson(path, options = {}) {
+const DEFAULT_GET_TIMEOUT_MS = 60000;
+const BOOKING_SUBMIT_TIMEOUT_MS = 65000;
+const RETRYABLE_STATUS_CODES = new Set([502, 503, 504]);
+
+function delayWithSignal(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new ApiError("The request was cancelled.", 0, "REQUEST_ABORTED"));
+      return;
+    }
+
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new ApiError("The request was cancelled.", 0, "REQUEST_ABORTED"));
+    };
+
+    const timer = setTimeout(() => {
+      if (signal) {
+        signal.removeEventListener("abort", onAbort);
+      }
+      resolve();
+    }, ms);
+
+    if (signal) {
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+  });
+}
+
+async function executeJsonRequest(path, options = {}) {
   const {
     method = "GET",
     body,
     headers = {},
     signal,
-    timeoutMs = 10000,
+    timeoutMs = DEFAULT_GET_TIMEOUT_MS,
   } = options;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   const forwardAbort = () => controller.abort();
   if (signal) {
@@ -123,8 +156,15 @@ async function requestJson(path, options = {}) {
     return data;
   } catch (err) {
     if (err?.name === "AbortError") {
+      if (timedOut && !signal?.aborted) {
+        throw new ApiError(
+          "The studio server took longer than expected to wake up. Please try again in a moment.",
+          408,
+          "REQUEST_TIMEOUT"
+        );
+      }
       throw new ApiError(
-        "The request timed out or was cancelled. Please try again.",
+        "The request was cancelled. Please try again.",
         0,
         "REQUEST_ABORTED"
       );
@@ -141,6 +181,30 @@ async function requestJson(path, options = {}) {
     clearTimeout(timer);
     if (signal) {
       signal.removeEventListener("abort", forwardAbort);
+    }
+  }
+}
+
+async function requestJson(path, options = {}) {
+  const method = options.method || "GET";
+  // Only retry idempotent GET requests on transient wake-up / gateway failures; never auto-retry POST bookings
+  const maxRetries = options.retries ?? (method === "GET" ? 1 : 0);
+
+  let attempt = 0;
+  while (true) {
+    try {
+      return await executeJsonRequest(path, options);
+    } catch (err) {
+      const isRetryable =
+        err instanceof ApiError &&
+        (err.code === "NETWORK_ERROR" || RETRYABLE_STATUS_CODES.has(err.statusCode));
+
+      if (!isRetryable || attempt >= maxRetries || options.signal?.aborted) {
+        throw err;
+      }
+
+      attempt += 1;
+      await delayWithSignal(1500, options.signal);
     }
   }
 }
@@ -185,7 +249,8 @@ export async function createBooking(payload, options = {}) {
     method: "POST",
     body: payload,
     signal: options.signal,
-    timeoutMs: options.timeoutMs ?? 25000,
+    timeoutMs: options.timeoutMs ?? BOOKING_SUBMIT_TIMEOUT_MS,
+    retries: 0,
   });
 }
 

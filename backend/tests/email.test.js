@@ -9,6 +9,9 @@ const {
   escapeHtml,
 } = require("../src/services/emailTemplateService");
 const {
+  parseEmailSender,
+  isBrevoConfigured,
+  resolveEmailTransport,
   getSmtpConfig,
   isSmtpConfigured,
   sanitizeEmailError,
@@ -310,5 +313,167 @@ describe("Phase 6 Confirmation Email Service, Template & Security", () => {
       pass: "pass",
     });
     expect(explicitPlain.secure).toBe(false);
+  });
+
+  test("parseEmailSender, isBrevoConfigured, and resolveEmailTransport select providers accurately", () => {
+    expect(parseEmailSender("FitCore Studio <bookings@fitcore.example>")).toEqual({
+      name: "FitCore Studio",
+      email: "bookings@fitcore.example",
+    });
+    expect(parseEmailSender("bookings@fitcore.example")).toEqual({
+      name: "FitCore Fitness",
+      email: "bookings@fitcore.example",
+    });
+    expect(parseEmailSender("invalid-sender")).toBeNull();
+
+    expect(
+      isBrevoConfigured({
+        apiKey: "xkeysib-test-key",
+        from: "FitCore <bookings@fitcore.example>",
+      })
+    ).toBe(true);
+    expect(
+      isBrevoConfigured({
+        apiKey: "",
+        from: "FitCore <bookings@fitcore.example>",
+      })
+    ).toBe(false);
+
+    // auto prefers Brevo HTTPS API when both Brevo and SMTP are configured
+    const autoResolved = resolveEmailTransport({
+      provider: "auto",
+      brevoApiKey: "xkeysib-test-key",
+      host: "smtp.example.com",
+      port: 587,
+      user: "u",
+      pass: "p",
+      from: "FitCore <bookings@fitcore.example>",
+    });
+    expect(autoResolved.provider).toBe("brevo");
+
+    const smtpForced = resolveEmailTransport({
+      provider: "smtp",
+      brevoApiKey: "xkeysib-test-key",
+      host: "smtp.example.com",
+      port: 587,
+      user: "u",
+      pass: "p",
+      from: "FitCore <bookings@fitcore.example>",
+    });
+    expect(smtpForced.provider).toBe("smtp");
+
+    const unconfigured = resolveEmailTransport({
+      provider: "brevo",
+      brevoApiKey: "",
+      from: "FitCore <bookings@fitcore.example>",
+    });
+    expect(unconfigured.provider).toBeNull();
+  });
+
+  test("Brevo HTTPS email adapter delivers confirmation, marks SENT, and prevents duplicate sends", async () => {
+    const fetchCalls = [];
+    const mockFetch = jest.fn(async (url, init) => {
+      fetchCalls.push({ url, init, body: JSON.parse(init.body) });
+      return {
+        ok: true,
+        status: 201,
+        text: async () => JSON.stringify({ messageId: "<brevo-msg-123@relay>" }),
+      };
+    });
+
+    const created = await createBooking({
+      scheduleId: testSchedule.id,
+      idempotencyKey: crypto.randomUUID(),
+      customerName: "Meera Nair",
+      customerEmail: "meera.brevo@example.com",
+      customerPhone: "+91 98765 77777",
+    });
+    expect(created.statusCode).toBe(201);
+
+    const delivery = await sendBookingConfirmationEmail(created.booking, {
+      recipientEmail: "meera.brevo@example.com",
+      fetchImpl: mockFetch,
+      configOverride: {
+        provider: "brevo",
+        brevoApiKey: "xkeysib-test-key-001",
+        from: "FitCore Fitness <bookings@fitcore.example>",
+      },
+    });
+
+    expect(delivery.emailStatus).toBe("SENT");
+    expect(delivery.provider).toBe("brevo");
+    expect(delivery.messageId).toBe("<brevo-msg-123@relay>");
+    expect(fetchCalls).toHaveLength(1);
+    expect(fetchCalls[0].url).toBe("https://api.brevo.com/v3/smtp/email");
+    expect(fetchCalls[0].init.headers["api-key"]).toBe("xkeysib-test-key-001");
+    expect(fetchCalls[0].body.sender).toEqual({
+      name: "FitCore Fitness",
+      email: "bookings@fitcore.example",
+    });
+    expect(fetchCalls[0].body.to).toEqual([
+      { email: "meera.brevo@example.com", name: "Meera Nair" },
+    ]);
+    expect(fetchCalls[0].body.subject).toContain(created.booking.bookingReference);
+    expect(fetchCalls[0].body.htmlContent).toContain("Meera Nair");
+
+    // Second send must skip cleanly without issuing another HTTPS call
+    const duplicateTry = await sendBookingConfirmationEmail(created.booking, {
+      recipientEmail: "meera.brevo@example.com",
+      fetchImpl: mockFetch,
+      configOverride: {
+        provider: "brevo",
+        brevoApiKey: "xkeysib-test-key-001",
+        from: "FitCore Fitness <bookings@fitcore.example>",
+      },
+    });
+    expect(duplicateTry.emailStatus).toBe("SENT");
+    expect(duplicateTry.skippedDuplicate).toBe(true);
+    expect(fetchCalls).toHaveLength(1);
+  });
+
+  test("Brevo HTTPS error scrubs API keys, marks FAILED, and preserves confirmed booking", async () => {
+    const consoleWarnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    const failingFetch = jest.fn(async () => ({
+      ok: false,
+      status: 401,
+      text: async () =>
+        JSON.stringify({
+          message: "Unauthorized api-key=xkeysib-supersecret999 for meera@example.com",
+        }),
+    }));
+
+    const created = await createBooking({
+      scheduleId: testSchedule.id,
+      idempotencyKey: crypto.randomUUID(),
+      customerName: "Rohan Verma",
+      customerEmail: "rohan.brevo.fail@example.com",
+      customerPhone: "+91 98765 88888",
+    });
+    expect(created.statusCode).toBe(201);
+
+    const delivery = await sendBookingConfirmationEmail(created.booking, {
+      recipientEmail: "rohan.brevo.fail@example.com",
+      fetchImpl: failingFetch,
+      configOverride: {
+        provider: "brevo",
+        brevoApiKey: "xkeysib-supersecret999",
+        from: "FitCore Fitness <bookings@fitcore.example>",
+      },
+    });
+
+    expect(delivery.emailStatus).toBe("FAILED");
+    expect(delivery.error).toContain("BREVO_HTTP_401:");
+    expect(delivery.error).not.toContain("xkeysib-supersecret999");
+    expect(delivery.error).not.toContain("meera@example.com");
+
+    const dbBooking = await prisma.booking.findUnique({
+      where: { bookingReference: created.booking.bookingReference },
+    });
+    expect(dbBooking.status).toBe("CONFIRMED");
+    expect(dbBooking.emailStatus).toBe("FAILED");
+    expect(dbBooking.emailError).not.toContain("xkeysib-supersecret999");
+
+    consoleWarnSpy.mockRestore();
   });
 });
