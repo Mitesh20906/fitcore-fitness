@@ -41,7 +41,7 @@ function isFutureAvailableSlot(slot) {
   );
 }
 
-function formatShortChipDate(dateStr, index) {
+function formatShortChipDate(dateStr) {
   const formatted = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     weekday: "short",
@@ -49,8 +49,19 @@ function formatShortChipDate(dateStr, index) {
     month: "short",
   }).format(new Date(`${dateStr}T12:00:00+05:30`));
 
-  if (index === 0) return `Today · ${formatted}`;
-  if (index === 1) return `Tomorrow · ${formatted}`;
+  const istFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const todayStr = istFormatter.format(new Date());
+  const todayUtc = Date.parse(`${todayStr}T00:00:00Z`);
+  const targetUtc = Date.parse(`${dateStr}T00:00:00Z`);
+  const diffDays = Math.round((targetUtc - todayUtc) / 86400000);
+
+  if (diffDays === 0) return `Today · ${formatted}`;
+  if (diffDays === 1) return `Tomorrow · ${formatted}`;
   return formatted;
 }
 
@@ -440,7 +451,7 @@ export default function StepScheduleSelection({
               aria-label="Rolling 14-day studio dates"
               className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"
             >
-              {dateOptions.map((dateStr, index) => {
+              {dateOptions.map((dateStr) => {
                 const isSelected = activeDate === dateStr;
                 return (
                   <button
@@ -455,7 +466,7 @@ export default function StepScheduleSelection({
                         : "border-border bg-card text-foreground hover:bg-muted/60",
                     )}
                   >
-                    {formatShortChipDate(dateStr, index)}
+                    {formatShortChipDate(dateStr)}
                   </button>
                 );
               })}
