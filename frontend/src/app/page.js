@@ -60,7 +60,7 @@ export default function HomePage() {
               </div>
 
               {/* Compact Catalog Highlights */}
-              <div className="grid grid-cols-3 gap-3 border-t border-border pt-5">
+              <div className="grid grid-cols-1 gap-2.5 border-t border-border pt-5 min-[360px]:grid-cols-3 sm:gap-3">
                 {STUDIO_HIGHLIGHTS.map((item) => (
                   <Link
                     key={item.count}

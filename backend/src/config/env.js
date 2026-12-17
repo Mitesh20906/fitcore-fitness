@@ -21,10 +21,58 @@ function parseBooleanFlag(value, defaultValue = false) {
   return defaultValue;
 }
 
+function parseOriginList(rawValue) {
+  const parts = String(rawValue || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) return [];
+
+  const origins = [];
+  for (const part of parts) {
+    if (part === "*") return null;
+    const url = new URL(part);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+    origins.push(url.origin);
+  }
+  return Array.from(new Set(origins));
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5002),
-  FRONTEND_ORIGIN: z.string().url().default("http://localhost:3002"),
+  FRONTEND_ORIGIN: z
+    .string()
+    .default("http://localhost:3002")
+    .transform((val, ctx) => {
+      try {
+        const origins = parseOriginList(val);
+        if (!origins || origins.length === 0) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              "FRONTEND_ORIGIN must contain one or more comma-separated http/https origins (wildcards are not allowed).",
+          });
+          return z.NEVER;
+        }
+        return origins.join(",");
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "FRONTEND_ORIGIN contains an invalid URL.",
+        });
+        return z.NEVER;
+      }
+    }),
+  AUTO_MAINTAIN_SCHEDULES: z
+    .any()
+    .optional()
+    .transform((val) =>
+      parseBooleanFlag(val, process.env.NODE_ENV !== "test")
+    ),
   DATABASE_URL: z.string().min(1).optional(),
   SHADOW_DATABASE_URL: z.string().min(1).optional(),
   BOOKING_TOKEN_SECRET: z
@@ -61,4 +109,11 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-module.exports = parsed.data;
+const FRONTEND_ORIGINS = parsed.data.FRONTEND_ORIGIN.split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+module.exports = {
+  ...parsed.data,
+  FRONTEND_ORIGINS,
+};

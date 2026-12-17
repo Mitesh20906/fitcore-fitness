@@ -3,9 +3,12 @@ const dotenv = require("dotenv");
 const { PrismaClient } = require("@prisma/client");
 const {
   toISTDateString,
-  createISTDateTime,
   addDaysToDateString,
 } = require("../src/utils/datetime");
+const {
+  DAILY_SLOT_TEMPLATES,
+  ensureRollingSchedules,
+} = require("../src/services/scheduleMaintenanceService");
 
 const LOCATIONS = [
   {
@@ -196,121 +199,6 @@ const TRAINERS = [
   },
 ];
 
-// Daily schedule templates per studio/trainer (all non-overlapping within each trainer)
-const DAILY_SLOT_TEMPLATES = [
-  // Downtown Flagship
-  {
-    programSlug: "barbell-strength-foundations",
-    locationSlug: "downtown-flagship",
-    trainerSlug: "aarav-mehta",
-    sessionType: "GROUP_CLASS",
-    startTime: "07:00",
-    endTime: "08:00",
-    capacity: 14,
-  },
-  {
-    programSlug: "personal-performance-coaching",
-    locationSlug: "downtown-flagship",
-    trainerSlug: "aarav-mehta",
-    sessionType: "ONE_ON_ONE",
-    startTime: "10:00",
-    endTime: "11:00",
-    capacity: 1,
-  },
-  {
-    programSlug: "hiit-metabolic-cardio",
-    locationSlug: "downtown-flagship",
-    trainerSlug: "rohan-kulkarni",
-    sessionType: "GROUP_CLASS",
-    startTime: "18:00",
-    endTime: "18:45",
-    capacity: 16,
-  },
-  {
-    programSlug: "barbell-strength-foundations",
-    locationSlug: "downtown-flagship",
-    trainerSlug: "rohan-kulkarni",
-    sessionType: "ONE_ON_ONE",
-    startTime: "19:30",
-    endTime: "20:30",
-    capacity: 1,
-  },
-  // Westside Yoga
-  {
-    programSlug: "vinyasa-flow-yoga",
-    locationSlug: "westside-yoga",
-    trainerSlug: "ananya-iyer",
-    sessionType: "GROUP_CLASS",
-    startTime: "07:30",
-    endTime: "08:30",
-    capacity: 16,
-  },
-  {
-    programSlug: "vinyasa-flow-yoga",
-    locationSlug: "westside-yoga",
-    trainerSlug: "ananya-iyer",
-    sessionType: "ONE_ON_ONE",
-    startTime: "11:00",
-    endTime: "12:00",
-    capacity: 1,
-  },
-  {
-    programSlug: "vinyasa-flow-yoga",
-    locationSlug: "westside-yoga",
-    trainerSlug: "meera-nair",
-    sessionType: "GROUP_CLASS",
-    startTime: "18:30",
-    endTime: "19:30",
-    capacity: 14,
-  },
-  {
-    programSlug: "personal-performance-coaching",
-    locationSlug: "westside-yoga",
-    trainerSlug: "meera-nair",
-    sessionType: "ONE_ON_ONE",
-    startTime: "16:30",
-    endTime: "17:30",
-    capacity: 1,
-  },
-  // Midtown Athletic
-  {
-    programSlug: "barbell-strength-foundations",
-    locationSlug: "midtown-athletic",
-    trainerSlug: "kabir-sharma",
-    sessionType: "GROUP_CLASS",
-    startTime: "06:30",
-    endTime: "07:30",
-    capacity: 12,
-  },
-  {
-    programSlug: "personal-performance-coaching",
-    locationSlug: "midtown-athletic",
-    trainerSlug: "kabir-sharma",
-    sessionType: "ONE_ON_ONE",
-    startTime: "17:00",
-    endTime: "18:00",
-    capacity: 1,
-  },
-  {
-    programSlug: "hiit-metabolic-cardio",
-    locationSlug: "midtown-athletic",
-    trainerSlug: "diya-menon",
-    sessionType: "GROUP_CLASS",
-    startTime: "08:00",
-    endTime: "08:45",
-    capacity: 16,
-  },
-  {
-    programSlug: "personal-performance-coaching",
-    locationSlug: "midtown-athletic",
-    trainerSlug: "diya-menon",
-    sessionType: "ONE_ON_ONE",
-    startTime: "18:30",
-    endTime: "19:30",
-    capacity: 1,
-  },
-];
-
 async function ensureFullSampleSlot(prisma, schedule, sampleBookings) {
   const existingForSchedule = await prisma.booking.count({
     where: { scheduleId: schedule.id },
@@ -372,17 +260,14 @@ async function seedDatabase(prisma, options = {}) {
     locationMap.set(loc.slug, saved);
   }
 
-  const programMap = new Map();
   for (const prog of PROGRAMS) {
-    const saved = await prisma.program.upsert({
+    await prisma.program.upsert({
       where: { slug: prog.slug },
       update: prog,
       create: prog,
     });
-    programMap.set(prog.slug, saved);
   }
 
-  const trainerMap = new Map();
   for (const tr of TRAINERS) {
     const location = locationMap.get(tr.locationSlug);
     const trainerData = {
@@ -396,87 +281,22 @@ async function seedDatabase(prisma, options = {}) {
       imageUrl: tr.imageUrl,
       isActive: tr.isActive,
     };
-    const saved = await prisma.trainer.upsert({
+    await prisma.trainer.upsert({
       where: { slug: tr.slug },
       update: trainerData,
       create: trainerData,
     });
-    trainerMap.set(tr.slug, saved);
   }
 
-  const existingSchedules = await prisma.sessionSchedule.findMany({
-    select: {
-      id: true,
-      trainerId: true,
-      startsAt: true,
-      capacity: true,
-      bookedCount: true,
-    },
+  const {
+    schedulesCreated,
+    fullGroupKey,
+    fullOneOnOneKey,
+  } = await ensureRollingSchedules(prisma, {
+    baseDateStr,
+    daysCount,
+    markDemoFullDayTwo: true,
   });
-
-  const existingByKey = new Map(
-    existingSchedules.map((s) => [`${s.trainerId}:${s.startsAt.toISOString()}`, s])
-  );
-
-  const schedulesToCreate = [];
-  let fullGroupKey = null;
-  let fullOneOnOneKey = null;
-
-  // Rolling 14 days starting tomorrow (+1..+14 in Asia/Kolkata) so all seeded slots are future
-  for (let offset = 1; offset <= daysCount; offset += 1) {
-    const dateStr = addDaysToDateString(baseDateStr, offset);
-    const sessionDate = new Date(`${dateStr}T00:00:00.000Z`);
-
-    for (const tpl of DAILY_SLOT_TEMPLATES) {
-      const program = programMap.get(tpl.programSlug);
-      const location = locationMap.get(tpl.locationSlug);
-      const trainer = trainerMap.get(tpl.trainerSlug);
-      const startsAt = createISTDateTime(dateStr, tpl.startTime);
-      const endsAt = createISTDateTime(dateStr, tpl.endTime);
-      const key = `${trainer.id}:${startsAt.toISOString()}`;
-
-      // Make Day +2 morning group slot small-capacity (2) so we can seed a realistic full group class
-      const isTargetFullGroup =
-        offset === 2 &&
-        tpl.locationSlug === "downtown-flagship" &&
-        tpl.programSlug === "barbell-strength-foundations" &&
-        tpl.sessionType === "GROUP_CLASS";
-
-      const isTargetFullOneOnOne =
-        offset === 2 &&
-        tpl.locationSlug === "midtown-athletic" &&
-        tpl.programSlug === "personal-performance-coaching" &&
-        tpl.sessionType === "ONE_ON_ONE";
-
-      if (isTargetFullGroup) fullGroupKey = key;
-      if (isTargetFullOneOnOne) fullOneOnOneKey = key;
-
-      if (!existingByKey.has(key)) {
-        schedulesToCreate.push({
-          programId: program.id,
-          locationId: location.id,
-          trainerId: trainer.id,
-          sessionType: tpl.sessionType,
-          sessionDate,
-          startTime: tpl.startTime,
-          endTime: tpl.endTime,
-          startsAt,
-          endsAt,
-          capacity: isTargetFullGroup ? 2 : tpl.capacity,
-          bookedCount: 0,
-          status: "AVAILABLE",
-        });
-      }
-    }
-  }
-
-  let schedulesCreated = 0;
-  if (schedulesToCreate.length > 0) {
-    const inserted = await prisma.sessionSchedule.createMany({
-      data: schedulesToCreate,
-    });
-    schedulesCreated = inserted.count;
-  }
 
   const allSchedules = await prisma.sessionSchedule.findMany({
     select: {

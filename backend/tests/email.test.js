@@ -9,6 +9,7 @@ const {
   escapeHtml,
 } = require("../src/services/emailTemplateService");
 const {
+  getSmtpConfig,
   isSmtpConfigured,
   sanitizeEmailError,
   sendBookingConfirmationEmail,
@@ -289,5 +290,25 @@ describe("Phase 6 Confirmation Email Service, Template & Security", () => {
 
     expect(conflictRes.statusCode).toBe(409);
     expect(conflictRes.body.error.code).toBe("IDEMPOTENCY_KEY_CONFLICT");
+  });
+
+  test("getSmtpConfig automatically infers TLS secure=true on port 465 when secure is not explicitly disabled", () => {
+    const sslConfig = getSmtpConfig({
+      host: "smtp.gmail.com",
+      port: 465,
+      user: "studio@example.com",
+      pass: "app-password",
+      from: "FitCore <studio@example.com>",
+    });
+    expect(sslConfig.secure).toBe(true);
+
+    const explicitPlain = getSmtpConfig({
+      host: "smtp.example.com",
+      port: 587,
+      secure: false,
+      user: "studio@example.com",
+      pass: "pass",
+    });
+    expect(explicitPlain.secure).toBe(false);
   });
 });

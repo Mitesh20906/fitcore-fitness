@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
+    "schedules:refresh": "node scripts/refresh-schedules.js",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate"
   },

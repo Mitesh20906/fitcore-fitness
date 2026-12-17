@@ -1,5 +1,42 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5002/api";
+const CONFIGURED_API_URL = (process.env.NEXT_PUBLIC_API_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+
+export function resolveApiBaseUrl() {
+  let baseUrl = CONFIGURED_API_URL;
+
+  if (!baseUrl) {
+    if (process.env.NODE_ENV === "production") {
+      return "";
+    }
+    baseUrl = "http://localhost:5002/api";
+  }
+
+  // In non-production LAN testing (e.g. physical mobile via http://192.168.x.x:3002),
+  // translate localhost API references to the host machine IP cleanly.
+  if (
+    process.env.NODE_ENV !== "production" &&
+    typeof window !== "undefined" &&
+    window.location?.hostname
+  ) {
+    try {
+      const parsed = new URL(baseUrl);
+      const browserHost = window.location.hostname;
+      if (
+        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+        browserHost !== "localhost" &&
+        browserHost !== "127.0.0.1"
+      ) {
+        parsed.hostname = browserHost;
+        return parsed.toString().replace(/\/+$/, "");
+      }
+    } catch {
+      return baseUrl;
+    }
+  }
+
+  return baseUrl;
+}
 
 export class ApiError extends Error {
   constructor(message, statusCode = 0, code = "API_ERROR", details = []) {
@@ -62,7 +99,16 @@ async function requestJson(path, options = {}) {
       fetchOptions.body = JSON.stringify(body);
     }
 
-    const response = await fetch(`${API_BASE_URL}${path}`, fetchOptions);
+    const apiBaseUrl = resolveApiBaseUrl();
+    if (!apiBaseUrl) {
+      throw new ApiError(
+        "The FitCore API endpoint is not configured for this environment.",
+        503,
+        "CONFIGURATION_ERROR"
+      );
+    }
+
+    const response = await fetch(`${apiBaseUrl}${path}`, fetchOptions);
     const data = await response.json().catch(() => null);
 
     if (!response.ok) {

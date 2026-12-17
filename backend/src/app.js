@@ -17,7 +17,16 @@ if (env.NODE_ENV === "production") {
 app.use(helmet());
 app.use(
   cors({
-    origin: env.FRONTEND_ORIGIN,
+    origin(origin, callback) {
+      // Allow same-origin/non-browser tools (curl, healthchecks) with no Origin header
+      if (!origin) {
+        return callback(null, true);
+      }
+      if (env.FRONTEND_ORIGINS.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new AppError(403, "CORS_FORBIDDEN", "Origin is not allowed by CORS."));
+    },
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "X-Confirmation-Token"],
   })

@@ -424,7 +424,7 @@ export default function StepScheduleSelection({
                   min={dateOptions[0]}
                   value={activeDate}
                   onChange={(e) => handleDateSelect(e.target.value)}
-                  className="h-9 w-auto"
+                  className="h-9 min-w-0 max-w-full sm:w-auto"
                 />
               </div>
             </div>
@@ -507,17 +507,17 @@ export default function StepScheduleSelection({
                 actionLabel={
                   selectedTrainerId
                     ? "Show All Trainers"
-                    : activeDate !== dateOptions[1]
+                    : activeDate !== dateOptions[0]
                       ? "Check Tomorrow's Slots"
-                      : "Refresh Slots"
+                      : "Check Next Day's Slots"
                 }
                 onAction={() => {
                   if (selectedTrainerId) {
                     handleTrainerSelect("");
-                  } else if (activeDate !== dateOptions[1]) {
-                    handleDateSelect(dateOptions[1]);
+                  } else if (activeDate !== dateOptions[0]) {
+                    handleDateSelect(dateOptions[0]);
                   } else {
-                    loadSchedules();
+                    handleDateSelect(dateOptions[1]);
                   }
                 }}
               />

@@ -1,9 +1,11 @@
 const { getPrismaClient } = require("../config/prisma");
+const env = require("../config/env");
 const {
   STUDIO_TIMEZONE,
   toISTDateString,
   toISTTimeString,
 } = require("../utils/datetime");
+const { ensureScheduleHorizonIfNeeded } = require("./scheduleMaintenanceService");
 
 async function listPrograms(filters = {}) {
   const prisma = getPrismaClient();
@@ -112,6 +114,11 @@ async function listTrainers(filters = {}) {
 
 async function listSchedules(filters = {}) {
   const prisma = getPrismaClient();
+  if (env.AUTO_MAINTAIN_SCHEDULES) {
+    await ensureScheduleHorizonIfNeeded(prisma).catch((err) => {
+      console.warn("Rolling schedule check skipped:", err?.code || "MAINTENANCE_SKIP");
+    });
+  }
   const now = new Date();
 
   const where = {

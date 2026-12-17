@@ -6,16 +6,23 @@ const { buildBookingConfirmationEmail } = require("./emailTemplateService");
 const inFlightEmailDeliveries = new Map();
 
 const SMTP_TIMEOUT_DEFAULTS = {
-  connectionTimeout: 10000,
-  greetingTimeout: 10000,
-  socketTimeout: 15000,
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 8000,
 };
+const EMAIL_SEND_DEADLINE_MS = 10000;
 
 function getSmtpConfig(override = {}) {
+  const port = Number(override.port ?? env.SMTP_PORT ?? 587);
+  const explicitSecure =
+    override.secure !== undefined
+      ? Boolean(override.secure)
+      : env.SMTP_SECURE || port === 465;
+
   return {
     host: (override.host ?? env.SMTP_HOST ?? "").trim(),
-    port: Number(override.port ?? env.SMTP_PORT ?? 587),
-    secure: Boolean(override.secure ?? env.SMTP_SECURE ?? false),
+    port,
+    secure: explicitSecure,
     user: (override.user ?? env.SMTP_USER ?? "").trim(),
     pass: (override.pass ?? env.SMTP_PASS ?? "").trim(),
     from:
@@ -136,13 +143,29 @@ async function deliverBookingConfirmationNow({
       ? transportFactory(smtpConfig)
       : createSmtpTransport(smtpConfig);
 
-    const info = await transport.sendMail({
+    const sendPromise = transport.sendMail({
       from: smtpConfig.from,
       to: recipientEmail,
       subject,
       text,
       html,
     });
+
+    let deadlineTimer;
+    const deadlinePromise = new Promise((_, reject) => {
+      deadlineTimer = setTimeout(() => {
+        const timeoutErr = new Error("SMTP email delivery timed out");
+        timeoutErr.code = "ETIMEDOUT";
+        reject(timeoutErr);
+      }, EMAIL_SEND_DEADLINE_MS);
+    });
+
+    let info;
+    try {
+      info = await Promise.race([sendPromise, deadlinePromise]);
+    } finally {
+      clearTimeout(deadlineTimer);
+    }
 
     await prisma.booking.updateMany({
       where: {
