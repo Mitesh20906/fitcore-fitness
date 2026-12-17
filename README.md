@@ -1,15 +1,30 @@
 # FitCore Fitness — Fitness Studio & Online Booking System
 
 **Internship Task 2:** Public Website + 3-Step Online Booking Flow (Fitness)  
-**Current Status:** Code, Testing & Readiness Audit Complete — Ready for GitHub Backup & Phase 8 Deployment  
+**Stack:** Next.js 16 (App Router, JavaScript) · Tailwind CSS · shadcn/ui · Express.js · Zod · Prisma ORM · PostgreSQL · Nodemailer
 
 ---
 
-## Project Overview
+## Features & Website Routes
 
-**FitCore Fitness** is a responsive, accessible public fitness studio website and 3-step online booking application built with Next.js (App Router, JavaScript), Tailwind CSS, shadcn/ui, Express.js, Zod, Prisma ORM, and PostgreSQL.
+**FitCore Fitness** is a responsive, accessible website and 3-step session booking platform for a fictional chain of strength gyms and yoga studios across Bengaluru (`3` studios, `4` programs, `6` trainers, and automated rolling `14`-day IST schedules).
 
-Full architecture, database design, API contracts, UI/UX design tokens, and roadmap documentation are located in [docs/README.md](./docs/README.md).
+| Route | Purpose | Data Source |
+| :--- | :--- | :--- |
+| `/` | Home (hero, studio highlights, featured programs/coaches/locations, memberships preview, FAQs) | `GET /api/programs`, `/trainers`, `/locations` |
+| `/about` | Brand story, mission, vision, facilities, values, and trainer links | Static editorial |
+| `/programs` | Filterable Strength, Yoga, Cardio, and Personal Coaching catalog | `GET /api/programs` |
+| `/locations` | Fictional Bengaluru studio branches, hours, amenities, and coach counts | `GET /api/locations` |
+| `/trainers` | Filterable coaching roster with uniform monogram profile cards | `GET /api/trainers`, `/locations` |
+| `/memberships` | Basic, Premium, and Personal Training plan comparison (enquiry-based pricing) | Static editorial |
+| `/contact` | Studio directory, hours, enquiry details, and FAQs (informational only) | `GET /api/locations` |
+| `/booking` | 3-step wizard: Service -> IST Schedule/Trainer -> Guest Details & Review | `GET /api/*`, `POST /api/bookings` |
+| `/booking/confirmation` | Private session-scoped reservation summary (`noindex`, `X-Confirmation-Token`) | `GET /api/bookings/:reference` |
+
+Additional highlights:
+- **Theme System:** CSS-variable design tokens supporting Light, Dark, and System modes with reload persistence.
+- **Booking Integrity:** Atomic SQL seat reservation, duplicate-email blocking, fingerprint-scoped `idempotencyKey` retries, and self-healing rolling 14-day schedule maintenance.
+- **Confirmation Email & SEO:** Post-commit Nodemailer HTML/text confirmation email with failure isolation, App Router metadata, `/sitemap.xml`, and `/robots.txt`.
 
 ---
 
@@ -17,99 +32,73 @@ Full architecture, database design, API contracts, UI/UX design tokens, and road
 
 ```text
 Fitness Task-2/
-├── frontend/          # Next.js 16.5.1 App Router (JavaScript, Tailwind CSS 4.3.3, shadcn/ui, Lucide) — Port 3002
-├── backend/           # Express.js 5.3.0 REST API + Prisma 6.19.3 + Zod 4.6.7 + Jest/Supertest — Port 5002
-├── docs/              # Phase 0–9 planning, architecture, DB, API, UI/UX, roadmap & evidence screenshots
+├── backend/                     # Express.js REST API, Prisma schema/migrations, services, Jest tests
+│   ├── prisma/                  # schema.prisma, migrations/, idempotent seed.js
+│   ├── scripts/                 # refresh-schedules.js CLI schedule maintenance
+│   ├── src/                     # app.js, server.js, config/, middleware/, routes/, services/, utils/, validators/
+│   ├── tests/                   # 5 Jest + Supertest suites (30 tests) against isolated fitcore_test DB
+│   ├── .env.example
+│   └── .env.test.example
+├── frontend/                    # Next.js App Router (JavaScript, Tailwind CSS v4, shadcn/ui, Lucide)
+│   ├── public/images/           # Local optimized hero, program, location, and preserved trainer assets
+│   ├── src/                     # app/, components/, lib/, styles/
+│   └── .env.example
+├── docs/                        # Consolidated technical documentation & 4 key screenshots
+│   ├── architecture-and-overview.md
+│   ├── database-and-api.md
+│   ├── testing-and-deployment.md
+│   └── evidence/
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Public Website & Booking Routes (9 Pages)
-
-| Route | Purpose | Data Source |
-| :--- | :--- | :--- |
-| `/` | Public Home (hero, studio highlights, featured programs/trainers/studios, Why FitCore, memberships intro, FAQ, final CTA) | `GET /api/programs`, `/trainers`, `/locations` |
-| `/about` | Brand story, mission, vision, training philosophy, facilities, values, and coaching links | Static editorial + local studio imagery |
-| `/programs` | Filterable catalog of Strength, Yoga, Cardio, and Personal Training programs | `GET /api/programs` |
-| `/locations` | Three fictional Bengaluru studio branches with addresses, hours, amenities, and coach counts | `GET /api/locations` |
-| `/trainers` | Coach directory with location-based filtering (illustrative monogram profile cards) | `GET /api/trainers`, `GET /api/locations` |
-| `/memberships` | Informational comparison of Basic, Premium, and Personal Training plans (enquiry-based pricing) | Static editorial |
-| `/contact` | Informational studio contact directory, operating hours, enquiry guidance, and FAQs | `GET /api/locations` |
-| `/booking` | Three-step online booking wizard (Service -> IST Schedule/Trainer -> Guest Details & Review) with query preselection | `GET /api/programs`, `/locations`, `/trainers`, `/schedules`; `POST /api/bookings` |
-| `/booking/confirmation` | Private session-scoped booking confirmation view (`noindex`, `X-Confirmation-Token` header lookup, live email status) | `GET /api/bookings/:reference` |
-
----
-
-## Local Image Assets & Licensing
-
-All images under `frontend/public/images/` are stored locally with zero external image URLs:
-- **AI-Generated Local Studio & Portrait Photography (project-owned):**
-  - Hero & Programs: `hero-fitness.jpg` (`1280x720`, `166 KB`), `programs/strength.jpg`, `programs/yoga.jpg`, `programs/cardio.jpg`, `programs/personal-training.jpg` (all `1152x864` unique studio photographs)
-  - Locations: `locations/downtown-flagship.jpg` (`1200x675`), `locations/midtown-athletic.jpg` (`1152x864`), `locations/westside-yoga.jpg` (`1152x864`)
-  - Trainer Portrait: `trainers/aarav-mehta.jpg` (`960x720`, photorealistic portrait)
-- **Preserved Trainer Assets & Uniform Avatar Treatment:** All six `frontend/public/images/trainers/*.jpg` assets (`aarav-mehta.jpg`, `ananya-iyer.jpg`, `diya-menon.jpg`, `kabir-sharma.jpg`, `meera-nair.jpg`, `rohan-kulkarni.jpg`) remain preserved on disk; because the image-generation quota remained exhausted (`HTTP 429`), all trainer cards consistently display a circular monogram avatar header in UI with explicit `"Illustrative coach"` disclosure.
-
-Detailed Phase 7 test coverage, Lighthouse metrics, `axe-core` audit output, final UI/UX refinement verification (`docs/evidence/phase-7-refinement/`), security hardening, and deployment readiness are documented in [docs/07-phase-7-testing-and-quality-report.md](./docs/07-phase-7-testing-and-quality-report.md) and [docs/08-final-audit-and-production-readiness.md](./docs/08-final-audit-and-production-readiness.md).
-
----
-
-## Implemented Backend Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Basic API health check |
-| `GET` | `/api/health/db` | Live PostgreSQL connectivity check |
-| `GET` | `/api/programs` | List active fitness programs (`category`, `sessionType` filters) |
-| `GET` | `/api/locations` | List active FitCore studio locations with active trainer counts |
-| `GET` | `/api/trainers` | List active trainers (`locationId`, `programId` filters) |
-| `GET` | `/api/schedules` | List upcoming schedules in `Asia/Kolkata` with `spotsRemaining` & self-healing 14-day horizon check |
-| `POST` | `/api/bookings` | Zod-validated, transaction-safe, idempotent booking creation + post-commit Nodemailer confirmation email trigger |
-| `GET` | `/api/bookings/:reference` | Private confirmation lookup requiring signed `X-Confirmation-Token` header |
-
-### SEO & Discovery Routes
-- `/sitemap.xml` ([sitemap.js](./frontend/src/app/sitemap.js)): Generated statically for the 8 public routes (`/`, `/programs`, `/locations`, `/trainers`, `/booking`, `/memberships`, `/about`, `/contact`).
-- `/robots.txt` ([robots.js](./frontend/src/app/robots.js)): Allows public pages, disallows `/booking/confirmation` and `/api/`, and references `${NEXT_PUBLIC_SITE_URL}/sitemap.xml`.
-
----
-
 ## Local Setup & Commands
 
 ### Prerequisites
+- **Node.js** `v24.22.3` (`npm.cmd` / `npx.cmd` on Windows PowerShell)
+- **PostgreSQL** `17.12` on port `5432` with least-privilege role `fitcore_app` owning `fitcore_dev`, `fitcore_test`, and `fitcore_shadow`
 
-- Node.js `v24.22.3` (use `npm.cmd` and `npx.cmd` in Windows PowerShell)
-- PostgreSQL `17.12` running on port `5432` with `fitcore_app` owning `fitcore_dev`, `fitcore_test`, and `fitcore_shadow`
-
-### Backend
+### 1. Backend Setup (`http://localhost:5002`)
 
 ```powershell
 cd backend
 npm.cmd install
 copy .env.example .env
 copy .env.test.example .env.test
-# Configure DATABASE_URL, SHADOW_DATABASE_URL, FRONTEND_ORIGIN, and BOOKING_TOKEN_SECRET in .env and .env.test
-# Optional live SMTP (leave empty to keep emailStatus PENDING safely without real delivery):
+# Set DATABASE_URL, SHADOW_DATABASE_URL, FRONTEND_ORIGIN, and BOOKING_TOKEN_SECRET in .env and .env.test
+# Optional SMTP (leave blank to safely keep confirmation emailStatus PENDING locally):
 # SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, EMAIL_FROM
 
 npx.cmd prisma generate
-npx.cmd prisma migrate dev
+npx.cmd prisma migrate deploy
 npx.cmd prisma db seed
 npm.cmd run schedules:refresh
 npm.cmd test
 npm.cmd run dev
 ```
 
-### Frontend
+### 2. Frontend Setup (`http://localhost:3002`)
 
 ```powershell
 cd frontend
 npm.cmd install
 copy .env.example .env.local
-# Configure NEXT_PUBLIC_API_URL and NEXT_PUBLIC_SITE_URL (Phase 8 production must use exact HTTPS origin, never localhost)
+# Configure NEXT_PUBLIC_API_URL=http://localhost:5002/api and NEXT_PUBLIC_SITE_URL=http://localhost:3002
+# Production builds must use your exact HTTPS origins (never localhost).
+
 npm.cmd run lint
 npm.cmd run build
 npm.cmd run dev
 ```
 
 Open `http://localhost:3002` in your browser.
+
+---
+
+## Technical Documentation
+
+- [Architecture & Project Overview](./docs/architecture-and-overview.md) — Features, tech stack, system diagram, design-token theme summary, and evidence previews.
+- [Database, Schedule Lifecycle & API Reference](./docs/database-and-api.md) — Prisma/PostgreSQL ER diagram, constraints, rolling 14-day schedule maintenance, REST endpoints, and Nodemailer email workflow.
+- [Testing Results, Deployment Guide & Known Limitations](./docs/testing-and-deployment.md) — `30/30` backend test results, `320px–1440px` Chrome/Edge verification, production deployment checklist, SMTP guide, and honest limitations.

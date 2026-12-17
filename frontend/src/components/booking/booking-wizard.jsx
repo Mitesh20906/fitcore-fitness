@@ -455,6 +455,17 @@ export default function BookingWizard() {
         response.booking.bookingReference,
         response.confirmationToken,
       );
+      attemptRef.current = { fingerprint: "", key: "" };
+      isSubmittingRef.current = false;
+      setSubmitting(false);
+      setSubmitError(null);
+      setSelectedSchedule(null);
+      setCustomer({
+        customerName: "",
+        customerEmail: "",
+        customerPhone: "",
+      });
+      setCurrentStep(1);
       router.push("/booking/confirmation");
     } catch (err) {
       if (err instanceof ApiError && err.code === "IDEMPOTENCY_KEY_CONFLICT") {
