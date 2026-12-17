@@ -51,7 +51,7 @@ All images under `frontend/public/images/` are stored locally with zero external
   - Trainer Portrait: `trainers/aarav-mehta.jpg` (`960x720`, photorealistic portrait)
 - **Preserved Trainer Assets & Uniform Avatar Treatment:** All six `frontend/public/images/trainers/*.jpg` assets (`aarav-mehta.jpg`, `ananya-iyer.jpg`, `diya-menon.jpg`, `kabir-sharma.jpg`, `meera-nair.jpg`, `rohan-kulkarni.jpg`) remain preserved on disk; because the image-generation quota remained exhausted (`HTTP 429`), all trainer cards consistently display a circular monogram avatar header in UI with explicit `"Illustrative coach"` disclosure.
 
-Detailed Phase 7 test coverage, Lighthouse metrics, `axe-core` audit output, final UI/UX refinement verification (`docs/evidence/phase-7-refinement/`), security hardening, and deployment readiness are documented in [docs/07-phase-7-testing-and-quality-report.md](./docs/07-phase-7-testing-and-quality-report.md).
+Detailed Phase 7 test coverage, Lighthouse metrics, `axe-core` audit output, final UI/UX refinement verification (`docs/evidence/phase-7-refinement/`), security hardening, and deployment readiness are documented in [docs/07-phase-7-testing-and-quality-report.md](./docs/07-phase-7-testing-and-quality-report.md) and [docs/08-final-audit-and-production-readiness.md](./docs/08-final-audit-and-production-readiness.md).
 
 ---
 
@@ -95,6 +95,7 @@ copy .env.test.example .env.test
 npx.cmd prisma generate
 npx.cmd prisma migrate dev
 npx.cmd prisma db seed
+npm.cmd run schedules:refresh
 npm.cmd test
 npm.cmd run dev
 ```
