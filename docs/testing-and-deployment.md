@@ -21,14 +21,12 @@
 
 ## 2. Production Deployment Instructions (Phase 8 Checklist)
 
-### Step 1 — PostgreSQL Database Provisioning
-1. Provision a managed PostgreSQL instance (e.g., Neon, Supabase, Render PostgreSQL, or Railway).
-2. Run Prisma schema deployment and idempotent seed from `backend/`:
-   ```bash
-   npx prisma migrate deploy
-   npx prisma db seed
-   ```
-3. *(Optional)* Configure a daily cron job calling `npm run schedules:refresh` — note `catalogService.listSchedules()` also auto-maintains the 14-day rolling horizon when `AUTO_MAINTAIN_SCHEDULES=true`.
+### Step 1 — PostgreSQL Database Provisioning (Neon Cloud PostgreSQL — Provisioned)
+1. Provisioned on **Neon Free Tier** (Project: `fitcore-fitness` / `square-meadow-42559802`, Organization: `org-solitary-boat-33943357`, Region: **AWS Asia Pacific (Singapore — `aws-ap-southeast-1`)**, **PostgreSQL 18.7**, Branch: `production`, Database: `fitcore_prod`). Local cloud credentials are kept strictly in gitignored `backend/.env.neon`.
+2. Connection separation:
+   - **Application runtime (`DATABASE_URL`):** Neon **pooled** `-pooler` connection (`sslmode=require`); schedule maintenance uses transaction-scoped `pg_try_advisory_xact_lock` cleanly over PgBouncer.
+   - **Migrations (`DIRECT_URL`):** Neon **direct** non-pooled connection used for `npx prisma migrate deploy` (`20261209104800_init_business_schema` applied).
+3. Idempotent seeding (`prisma/seed.js`) populated `3` locations, `4` programs, `6` trainers, `168` rolling 14-day IST schedules, and `3` built-in `FULL`-slot fixture rows (no local customer records transferred). *(Optional daily cron: `npm run schedules:refresh`; auto-maintenance also runs cleanly when `AUTO_MAINTAIN_SCHEDULES=true`.)*
 
 ### Step 2 — Backend Deployment (Render / Railway / Node Host)
 Set required environment variables in the hosting dashboard (never commit secrets):

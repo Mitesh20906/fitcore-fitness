@@ -266,26 +266,22 @@ async function ensureScheduleHorizonIfNeeded(prisma, options = {}) {
     return { checked: true, schedulesCreated: 0 };
   }
 
-  const lockRows = await prisma.$queryRaw`
-    SELECT pg_try_advisory_lock(${SCHEDULE_MAINTENANCE_LOCK_ID}) AS acquired
-  `;
-  const acquired = Boolean(lockRows?.[0]?.acquired);
-  if (!acquired) {
-    return { checked: true, skippedLock: true, schedulesCreated: 0 };
-  }
+  return prisma.$transaction(async (tx) => {
+    const lockRows = await tx.$queryRaw`
+      SELECT pg_try_advisory_xact_lock(${SCHEDULE_MAINTENANCE_LOCK_ID}) AS acquired
+    `;
+    const acquired = Boolean(lockRows?.[0]?.acquired);
+    if (!acquired) {
+      return { checked: true, skippedLock: true, schedulesCreated: 0 };
+    }
 
-  try {
-    const result = await ensureRollingSchedules(prisma, {
+    const result = await ensureRollingSchedules(tx, {
       baseDateStr,
       daysCount,
       markDemoFullDayTwo: false,
     });
     return { checked: true, schedulesCreated: result.schedulesCreated };
-  } finally {
-    await prisma.$queryRaw`
-      SELECT pg_advisory_unlock(${SCHEDULE_MAINTENANCE_LOCK_ID})
-    `.catch(() => {});
-  }
+  });
 }
 
 function resetHorizonCheckCache() {

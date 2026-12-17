@@ -46,3 +46,4 @@ credentials*
 Thumbs.db
 .vscode/
 *.swp
+.neon
